@@ -327,9 +327,11 @@ module gabarito_furacao() {
 
 // ---------------------------------------------------------------------
 // CONTROLADORA: caixa mínima em forma de seixo (todas as arestas boleadas),
-// onde chega o cabo da barra. Dentro: Arduino Nano (fios soldados direto,
-// sem adaptador), conversor 12 V → 5 V de 10 A (alimenta a fita de 5 V e o
-// Nano) e uma plaquinha com o TVS, o capacitor e o resistor da linha de dados. Na tampa, 3 botões metálicos de 12 mm com
+// onde chega o cabo da barra. Dentro (peças em estoque): ESP32 DevKit (roda
+// a fita WS2812B), módulo buck-boost XL6019 (12→5 V, alimenta a fita e o
+// ESP32) e uma plaquinha com o capacitor de 1000 µF e o resistor de dados
+// (330 Ω; serve 220 Ω). Opcional: level-shifter 3,3→5 V na linha de dados.
+// Na tampa, 3 botões metálicos de 12 mm com
 // os modos pré-programados, com o nome gravado ao lado:
 //   VM = pisca vermelho · AZ|VM = pisca metade azul / metade vermelho ·
 //   BR = acende branco. Tocar de novo no botão do modo ativo apaga.
@@ -339,16 +341,16 @@ p_cx = 2.4;              // parede
 r_cx = 7;                // raio dos cantos e arestas (por fora)
 z_corte = cx_int[2] - 4; // altura do corte base/tampa (a tampa leva os botões)
 d_botao = 12.2;
-xs_botao = [22, 38, 54]; // botões ao longo de x, sobre o Nano (placa baixa)
+xs_botao = [22, 38, 54]; // botões ao longo de x, sobre o ESP32 (placa baixa)
 y_botao = 40;
 nomes_botao = ["VM", "AZ|VM", "BR"];
 pg = [[12.7, 12], [12.7, 38]];   // [furo, y]: PG7 da alimentação e PG7 do cabo da barra (contraporca até SW17)
 z_pg = 13;               // centro dos prensa-cabos acima do fundo interno
 // [nome, [x, y] do canto, [comprimento, largura], altura]
 modulos = [
-    ["plaquinha TVS/capacitor/resistor", [15, 3],  [22, 20], 12],
-    ["Arduino Nano",                     [15, 30], [44, 19],  5],
-    ["conversor 12→5 V 10 A",            [62, 4],  [64, 52], 24]];   // MEDIR o conversor comprado
+    ["ESP32 DevKit",                [16, 4],  [55, 28], 13],
+    ["plaquinha 1000µF/resistor",   [16, 36], [22, 20], 12],
+    ["buck-boost XL6019",           [76, 4],  [50, 37], 16]];   // MEDIR a placa real
 // 3 postes: um entre os prensa-cabos e dois na ponta oposta, além do conversor
 xy_postes = [[10, 25], [cx_int[0] - 4.5, 5], [cx_int[0] - 4.5, cx_int[1] - 5]];
 // sólido arredondado: casca convexa de 8 esferas
