@@ -1,30 +1,43 @@
 // =====================================================================
-// Rotolight LED v0.7 — controladora (Arduino Nano / ATmega328P)
+// Rotolight LED v0.8 — controladora (ESP32 DevKit)
 //
-// Barra única com a fita RGB endereçável SEZO WS2812B (5 V, 144 LED/m,
-// 1 m = 144 LEDs, IP65), uma só fileira. A fita é de 5 V: um conversor
-// 12 V → 5 V de 10 A, dentro da controladora, alimenta a fita e o Nano.
+// Placa escolhida: ESP32 DevKit (já em estoque). Roda a fita RGB
+// endereçável SEZO WS2812B (5 V, 144 LED/m, IP65), uma só fileira.
+//
+// PROTÓTIPO DE TESTE (só com o que há em estoque): a fita é alimentada pelo
+// módulo buck-boost XL6019 (também em estoque), não por um buck de 10 A. O
+// XL6019 em 12→5 V entrega com segurança ~2 A contínuos (o "5 A" do chip é
+// pico de chaveamento; precisa de dissipador). Reservando ~0,15 A para o
+// ESP32, sobram ~1,8 A para os LEDs → no pior caso (BRANCO cheio, ~60 mA/LED)
+// isso dá ~30 LEDs. Por isso, no teste, usa-se só ~30 LEDs (~21 cm de fita).
+// Confira a temperatura do XL6019 sob carga; se ficar frio, dá para subir
+// N_LEDS. Para a barra inteira de 1 m (144 LEDs) será preciso um buck
+// 12→5 V dedicado de 5–10 A.
 // Três botões pré-programados (metálicos, 12 mm, na tampa da caixa):
-//   D2  VM     → pisca VERMELHO (barra inteira, flash triplo)
-//   D3  AZ|VM  → pisca metade AZUL / metade VERMELHO (as metades alternam)
-//   D4  BR     → acende BRANCO fixo
+//   GPIO25  VM     → pisca VERMELHO (barra inteira, flash triplo)
+//   GPIO26  AZ|VM  → pisca metade AZUL / metade VERMELHO (as metades alternam)
+//   GPIO27  BR     → acende BRANCO fixo
 // Tocar no botão do modo ativo apaga a barra; tocar em outro troca de modo.
 // Ao ligar, a barra começa APAGADA (não acende sozinha ao dar a partida).
 //
-// Biblioteca: FastLED (Arduino IDE → Gerenciar bibliotecas → "FastLED").
-// Ligações: D6 ──[330 Ω]── DIN da fita (fio de dados do conector JST de 3
-// pinos); 5 V e GND da fita direto no conversor, com 1000 µF na entrada da
-// fita. Botões entre o pino e o GND (pull-up interno).
+// Biblioteca: FastLED (Arduino IDE → placa "ESP32 Dev Module"; usa o RMT).
+// Ligações: GPIO18 ──[330 Ω]── DIN da fita (fio de dados do JST de 3 pinos).
+// 5 V e GND da fita direto no conversor, com 1000 µF na entrada da fita.
+// Botões entre o pino e o GND (pull-up interno). GND comum ESP32 ↔ fita.
+// ATENÇÃO 3,3 V: o ESP32 manda dados em 3,3 V e a WS2812B espera ~5 V.
+// Para garantir, use um level-shifter 3,3→5 V na linha de dados (ex.:
+// 74AHCT125) OU alimente a fita com ~4,3–4,5 V (aí 3,3 V > 0,7·Vdd). Em
+// trechos curtos costuma funcionar direto, mas o level-shifter é o certo.
 // Se o vermelho aparecer verde, troque ORDEM_CORES para RGB.
 // =====================================================================
 #include <FastLED.h>
 
 // ---- Configuração ----------------------------------------------------
-#define PINO_DADOS   6
+#define PINO_DADOS   18           // ESP32 GPIO18 → [330 Ω] → DIN da fita
 #define ORDEM_CORES  GRB          // WS2812B: GRB
-const uint16_t N_LEDS = 144;      // 1 m de fita de 144 LED/m
-const uint8_t  PINO_BOTAO[3] = {2, 3, 4};   // VM, AZ|VM, BR
-const uint16_t LIMITE_mA = 4000;  // teto de corrente da fita a 5 V (~20 W); o cabo de 0,5 mm² e o calor no alumínio pedem esse limite
+const uint16_t N_LEDS = 30;       // TESTE: ~30 LEDs (~21 cm) — o que o XL6019 alimenta no brilho cheio. Barra inteira = 144 (precisa de buck dedicado)
+const uint8_t  PINO_BOTAO[3] = {25, 26, 27};   // VM, AZ|VM, BR (GPIO)
+const uint16_t LIMITE_mA = 1800;  // teto de corrente da fita a 5 V, compatível com o XL6019 (~2 A com dissipador, menos o ESP32)
 const uint8_t  BRILHO_FLASH = 255;
 const uint8_t  BRILHO_BRANCO = 255;   // o limite de corrente já reduz o branco cheio (~43 W) para ~20 W
 const bool     AZUL_NA_ESQUERDA = true; // metade azul do lado do motorista? (lado de quem olha de dentro)

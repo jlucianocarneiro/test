@@ -1,0 +1,47 @@
+# 9 — Controladora v0.8 (ESP32 + XL6019, de estoque)
+
+Adaptada para usar **só o que já há no estoque de eletrônica** (catálogo de 27/11/2026). Substitui a controladora da v0.6 (Arduino Nano + OPMSC12).
+
+## Peças usadas (todas em estoque)
+
+| Peça | Papel | Estoque |
+|---|---|---|
+| **ESP32 DevKit** | roda a fita WS2812B (FastLED/RMT) e lê os 3 botões | 1 |
+| **Módulo buck-boost XL6019** | 12 V (carro) → 5 V para a fita e o ESP32 | 2 |
+| **Capacitor 1000 µF** | na entrada da fita (pico dos LEDs) | 3 (16/25 V) |
+| **Resistor da linha de dados** | 330 Ω em série no DIN (serve 220 Ω do kit) | kit 220/1k/10k |
+| **Botões** | 3 presets (ou os metálicos de 12 mm da tampa) | push ×6, táctil ×2 |
+| **Bornes/conector** | saída do cabo da barra (JST/KRE) | JST RCY ×4, KRE ×2 |
+
+## Ligações
+
+- **GPIO18** ──[330 Ω]── **DIN** da fita (fio de dados do JST de 3 pinos).
+- Botões **GPIO25 / GPIO26 / GPIO27** → GND (pull-up interno). VM · AZ|VM · BR.
+- **XL6019**: ajustar a saída para **5,0 V** (medir antes de ligar a fita). 5 V → fita e → pino **5V/VIN** do ESP32. **GND comum** entre tudo.
+- **1000 µF** entre 5 V e GND na entrada da fita.
+- **Atenção 3,3 V → 5 V:** o ESP32 manda dados em 3,3 V; a WS2812B espera ~5 V. Para garantir, use um **level-shifter 3,3→5 V** (ex. 74AHCT125) OU ajuste o XL6019 para **~4,5 V** (aí 3,3 V já passa do limiar). Em trecho curto costuma funcionar direto.
+
+## Comprimento da fita no teste (limite do XL6019)
+
+O XL6019 é **buck-boost** (chip de 5 A de **pico**). Em 12→5 V, o seguro contínuo é **~2 A com dissipador** (não os 5 A do anúncio). Descontando ~0,15 A do ESP32, sobram **~1,8 A** para os LEDs.
+
+No pior caso (modo **BRANCO**, ~60 mA/LED), 1,8 A ÷ 0,06 ≈ **30 LEDs**. Por isso, **no protótipo de teste usa-se só ~30 LEDs (~21 cm de fita)** — todos os modos acendem no brilho cheio. No firmware: `N_LEDS = 30` e `LIMITE_mA = 1800` (teto de segurança do FastLED).
+
+- Os modos de **pisca** (vermelho / azul) puxam bem menos (um canal ≈ 20 mA/LED), então aguentariam mais LEDs; quem limita é o branco cheio.
+- **Confira a temperatura do XL6019 sob carga.** Se ficar frio, dá para subir `N_LEDS`.
+- Para a **barra inteira de 1 m (144 LEDs)** no carro, aí sim é preciso um **buck 12→5 V dedicado de 5–10 A** (único item a comprar — ver abaixo).
+
+## Lista de compras — só o que falta
+
+**Para o teste: nada.** ESP32, XL6019, capacitor, resistor, botões e conector já estão no estoque.
+
+**Opcional (recomendado) para o teste:**
+- **Level-shifter 3,3→5 V** (74AHCT125 ou módulo) — para o dado da WS2812B sair certinho em 5 V. ~R$ 5–15. (Dá para testar sem, ajustando o XL6019 para ~4,5 V.)
+- Resistor **330 Ω** exato (o kit tem 220 Ω, que serve).
+
+**Para a barra inteira de 1 m (depois do teste):**
+- **Conversor buck 12 V → 5 V, 5 A a 10 A** (ex.: módulo LM2596 10 A, ou um buck de 5 A com dissipador). É o que substitui o XL6019 quando forem os 144 LEDs.
+
+## Firmware
+
+`firmware/rotolight/rotolight.ino` já está adaptado para **ESP32** (pinos acima, `N_LEDS = 30`, `LIMITE_mA = 1800`). Os 3 modos (pisca vermelho; pisca metade azul/metade vermelho; branco fixo) e o comportamento dos botões continuam iguais. Compilar na Arduino IDE com a placa **"ESP32 Dev Module"** e a biblioteca **FastLED**.
