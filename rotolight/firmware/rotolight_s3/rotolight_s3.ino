@@ -23,6 +23,7 @@
 #define LGFX_USE_V1
 #include <LovyanGFX.hpp>
 #include <FastLED.h>
+#include "brasao_pcdf.h"       // brasao oficial da PCDF embutido (PNG 60x80)
 
 // ---- Fita -----------------------------------------------------------
 #define PINO_DADOS   1            // GPIO livre p/ o DIN da fita — AJUSTAR ao pino exposto da sua placa
@@ -98,11 +99,10 @@ void desenhaUI() {
   tela.fillScreen(C_BG);
   // CABEÇALHO
   tela.fillRect(0, 0, 320, 66, C_PRIM);
-  // brasão: placeholder. TROCAR pelo brasão oficial embutido:
-  //   tela.drawPng(brasao_pcdf_png, tam, 12, 10, 44, 46);
-  tela.fillRoundRect(16, 12, 36, 42, 6, C_ACC);
-  tela.setTextColor(C_PRIM); tela.setTextDatum(middle_center); tela.setTextSize(1);
-  tela.drawString("PCDF", 34, 33);
+  // brasão oficial da PCDF, sobre um chip branco (padrão dos apps)
+  tela.fillRoundRect(14, 9, 40, 48, 6, 0xFFFF);
+  // PNG 60x80 escalado ~0,55 → ~33x44, centralizado no chip
+  tela.drawPng(brasao_pcdf_png, brasao_pcdf_png_len, 17, 11, 0, 0, 0, 0, 0.55f, 0.55f);
   tela.setTextColor(0xFFFF); tela.setTextDatum(middle_left);
   tela.setTextSize(2); tela.drawString("ROTOLIGHT", 62, 24);
   tela.setTextSize(1); tela.setTextColor(lgfx::color565(205,214,228));
