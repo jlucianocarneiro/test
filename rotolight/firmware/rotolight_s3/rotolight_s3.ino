@@ -69,41 +69,80 @@ Modo     modo   = VERMELHO;       // modo selecionado
 uint32_t t0     = 0;
 const bool AZUL_NA_ESQUERDA = true;
 
-// ---- Botões na tela [x, y, w, h] ------------------------------------
-struct Botao { int x, y, w, h; const char* txt; };
-Botao bPower = {  16,  16, 288,  84, "" };
-Botao bModo[3] = {
-  {  16, 116, 288, 108, "VM  (pisca vermelho)" },
-  {  16, 232, 288, 108, "AZ | VM  (metades)" },
-  {  16, 348, 288, 108, "BR  (branco fixo)" },
-};
-uint16_t corModo[3] = { 0xF800 /*vermelho*/, 0x001F /*azul*/, 0xFFFF /*branco*/ };
+// ---- Paleta PCDF (padrão dos apps: azul-marinho + dourado) -----------
+// Validada pela banca (CEO Design + Visualis): contraste AA, cartões, etc.
+const uint16_t C_PRIM = lgfx::color565( 27, 58, 92);   // azul-marinho
+const uint16_t C_ACC  = lgfx::color565(201,168, 76);   // dourado
+const uint16_t C_ACCD = lgfx::color565(184,148, 47);
+const uint16_t C_BG   = lgfx::color565(240,242,245);
+const uint16_t C_CARD = 0xFFFF;
+const uint16_t C_TINT = lgfx::color565(255,253,244);   // cartão ativo
+const uint16_t C_SUB  = lgfx::color565( 82, 96,106);   // texto secundário (AA)
+const uint16_t C_SUCC = lgfx::color565( 39,174, 96);
+const uint16_t C_BORD = lgfx::color565(223,230,233);
+const uint16_t C_GREY = lgfx::color565(150,160,170);
+const uint16_t C_OFFT = lgfx::color565( 70, 80, 88);
+const uint16_t C_VM   = lgfx::color565(231, 76, 60);
+const uint16_t C_AZ   = lgfx::color565( 41, 98,180);
+const uint16_t C_BR   = lgfx::color565(236,240,241);
+const uint16_t C_GCHIP= lgfx::color565(170,175,180);
 
-void caixaBotao(const Botao& b, uint16_t cor, uint16_t corTxt, bool realce, const char* txt) {
-  tela.fillRoundRect(b.x, b.y, b.w, b.h, 14, cor);
-  tela.drawRoundRect(b.x, b.y, b.w, b.h, 14, realce ? 0xFFE0 : 0x8410); // borda amarela se ativo
-  if (realce) tela.drawRoundRect(b.x+1, b.y+1, b.w-2, b.h-2, 13, 0xFFE0);
-  tela.setTextColor(corTxt);
-  tela.setTextDatum(middle_center);
-  tela.setTextSize(2);
-  tela.drawString(txt, b.x + b.w/2, b.y + b.h/2);
-}
+// ---- Botões na tela [x, y, w, h] (áreas de toque; layout aprovado) ---
+struct Botao { int x, y, w, h; const char* txt; };
+Botao bPower   = { 40, 404, 240, 48, "" };
+Botao bModo[3] = { {12,138,296,80,""}, {12,226,296,80,""}, {12,314,296,80,""} };
+const char* mTit[3] = { "VERMELHO", "AZUL | VERMELHO", "BRANCO" };
+const char* mSub[3] = { "pisca - flash triplo", "metades alternando", "aceso fixo" };
 
 void desenhaUI() {
-  tela.fillScreen(0x0000);
-  // título
-  tela.setTextColor(0xC618); tela.setTextDatum(top_center); tela.setTextSize(2);
-  tela.drawString("ROTOLIGHT", LARG/2, 2);
-  // botão liga/desliga
-  caixaBotao(bPower, ligado ? 0x0560 : 0x3186, 0xFFFF, false,
-             ligado ? "LIGADO  (toque p/ apagar)" : "DESLIGADO (toque p/ ligar)");
-  // botões de modo
+  tela.fillScreen(C_BG);
+  // CABEÇALHO
+  tela.fillRect(0, 0, 320, 66, C_PRIM);
+  // brasão: placeholder. TROCAR pelo brasão oficial embutido:
+  //   tela.drawPng(brasao_pcdf_png, tam, 12, 10, 44, 46);
+  tela.fillRoundRect(16, 12, 36, 42, 6, C_ACC);
+  tela.setTextColor(C_PRIM); tela.setTextDatum(middle_center); tela.setTextSize(1);
+  tela.drawString("PCDF", 34, 33);
+  tela.setTextColor(0xFFFF); tela.setTextDatum(middle_left);
+  tela.setTextSize(2); tela.drawString("ROTOLIGHT", 62, 24);
+  tela.setTextSize(1); tela.setTextColor(lgfx::color565(205,214,228));
+  tela.drawString("Controle da barra de sinalizacao", 62, 48);
+  // BARRA DE STATUS
+  tela.fillRoundRect(12, 78, 296, 48, 8, C_CARD);
+  tela.drawRoundRect(12, 78, 296, 48, 8, C_BORD);
+  tela.fillRoundRect(12, 78, 8, 48, 4, ligado ? C_SUCC : C_GREY);
+  tela.setTextDatum(middle_left); tela.setTextSize(2);
+  tela.setTextColor(ligado ? C_PRIM : C_OFFT);
+  tela.drawString(ligado ? "LIGADA" : "DESLIGADA", 34, 94);
+  tela.setTextSize(1); tela.setTextColor(C_SUB);
+  if (ligado) tela.drawString((String("Modo: ") + mTit[modo]).c_str(), 34, 113);
+  else        tela.drawString("Toque num modo para ligar", 34, 113);
+  // CARTÕES DE MODO
   for (int i = 0; i < 3; i++) {
-    bool ativo = ligado && (modo == (Modo)i);
-    uint16_t cor = ativo ? corModo[i] : 0x2104;              // apaga/escurece se inativo
-    uint16_t txt = (ativo && i == BRANCO) ? 0x0000 : 0xFFFF; // texto preto no branco aceso
-    caixaBotao(bModo[i], cor, txt, ativo, bModo[i].txt);
+    const Botao& b = bModo[i]; bool at = ligado && modo == (Modo)i;
+    tela.fillRoundRect(b.x, b.y, b.w, b.h, 12, at ? C_TINT : C_CARD);
+    tela.drawRoundRect(b.x, b.y, b.w, b.h, 12, at ? C_ACC : C_BORD);
+    if (at) tela.drawRoundRect(b.x+1, b.y+1, b.w-2, b.h-2, 11, C_ACC);
+    int cx = b.x + 32, cy = b.y + 40;
+    if (i == 1) { tela.fillArc(cx, cy, 0, 18, 90, 270, C_AZ); tela.fillArc(cx, cy, 0, 18, 270, 450, C_VM); }
+    else        tela.fillCircle(cx, cy, 18, i == 0 ? C_VM : C_BR);
+    tela.drawCircle(cx, cy, 18, C_GCHIP);
+    tela.setTextDatum(middle_left); tela.setTextColor(C_PRIM); tela.setTextSize(2);
+    tela.drawString(mTit[i], b.x + 64, b.y + 30);
+    tela.setTextSize(1); tela.setTextColor(C_SUB);
+    tela.drawString(mSub[i], b.x + 64, b.y + 54);
+    if (at) { tela.fillCircle(b.x + b.w - 24, cy, 11, C_ACC);
+              tela.setTextColor(C_PRIM); tela.setTextDatum(middle_center); tela.setTextSize(1);
+              tela.drawString("OK", b.x + b.w - 24, cy); }
   }
+  // BOTÃO DE AÇÃO (dourado)
+  tela.fillRoundRect(bPower.x, bPower.y, bPower.w, bPower.h, 24, C_ACC);
+  tela.drawRoundRect(bPower.x, bPower.y, bPower.w, bPower.h, 24, C_ACCD);
+  tela.setTextColor(C_PRIM); tela.setTextDatum(middle_center); tela.setTextSize(2);
+  tela.drawString(ligado ? "DESLIGAR BARRA" : "LIGAR BARRA", bPower.x + bPower.w/2, bPower.y + bPower.h/2);
+  // RODAPÉ
+  tela.setTextSize(1); tela.setTextColor(C_SUB);
+  tela.drawString("Ferramenta interna - PCDF - 8a DP", 160, 468);
 }
 
 bool dentro(const Botao& b, int x, int y) {
