@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1060" height="720" viewBox="0 0 1060 720" font-family="Arial">
+<rect width="1060" height="720" fill="#fff"/>
+<text x="530" y="30" font-size="20" text-anchor="middle" font-weight="bold">Rotolight — ligações para o teste de bancada (ESP32 + XL6019 + fita 30 LEDs)</text>
+<text x="530" y="52" font-size="13" text-anchor="middle" fill="#555">vermelho = 5 V · preto = GND · laranja = 12 V · verde = dados</text>
+
+<!-- legenda de cores das linhas -->
+<defs>
+  <marker id="a" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#333"/></marker>
+</defs>
+
+<!-- FONTE 12V -->
+<rect x="30" y="120" width="130" height="90" rx="6" fill="#fde8cf" stroke="#a60"/>
+<text x="95" y="150" font-size="13" text-anchor="middle" font-weight="bold">Fonte 12 V</text>
+<text x="95" y="168" font-size="11" text-anchor="middle" fill="#555">bancada ou</text>
+<text x="95" y="182" font-size="11" text-anchor="middle" fill="#555">12 V do carro</text>
+<circle cx="160" cy="145" r="4" fill="#e8820c"/><text x="150" y="141" font-size="11" text-anchor="end">+12</text>
+<circle cx="160" cy="195" r="4" fill="#111"/><text x="150" y="199" font-size="11" text-anchor="end">GND</text>
+
+<!-- XL6019 -->
+<rect x="230" y="110" width="160" height="110" rx="6" fill="#eef3f8" stroke="#2a6f97"/>
+<text x="310" y="134" font-size="13" text-anchor="middle" font-weight="bold">XL6019</text>
+<text x="310" y="150" font-size="11" text-anchor="middle" fill="#c0392b">ajustar OUT = 5,0 V</text>
+<text x="310" y="164" font-size="10" text-anchor="middle" fill="#555">(medir antes de ligar a fita)</text>
+<circle cx="230" cy="145" r="4" fill="#e8820c"/><text x="238" y="141" font-size="10">IN+</text>
+<circle cx="230" cy="195" r="4" fill="#111"/><text x="238" y="199" font-size="10">IN−</text>
+<circle cx="390" cy="145" r="4" fill="#e00"/><text x="382" y="141" font-size="10" text-anchor="end">OUT+ (5V)</text>
+<circle cx="390" cy="195" r="4" fill="#111"/><text x="382" y="199" font-size="10" text-anchor="end">OUT−</text>
+<!-- 12V fonte->XL6019 -->
+<line x1="160" y1="145" x2="230" y2="145" stroke="#e8820c" stroke-width="2.5" marker-end="url(#a)"/>
+<line x1="160" y1="195" x2="230" y2="195" stroke="#111" stroke-width="2.5"/>
+
+<!-- BARRAMENTOS 5V e GND -->
+<line x1="390" y1="145" x2="1010" y2="145" stroke="#e00" stroke-width="3"/>
+<text x="400" y="138" font-size="11" fill="#e00">5 V</text>
+<line x1="390" y1="195" x2="1010" y2="195" stroke="#111" stroke-width="3"/>
+<text x="400" y="210" font-size="11" fill="#111">GND</text>
+
+<!-- ESP32 -->
+<rect x="330" y="300" width="230" height="300" rx="8" fill="#f4f4f4" stroke="#333"/>
+<text x="445" y="328" font-size="15" text-anchor="middle" font-weight="bold">ESP32 DevKit</text>
+<!-- pinos de energia (topo) -->
+<circle cx="380" cy="300" r="4" fill="#e00"/><text x="372" y="292" font-size="11" text-anchor="end">5V/VIN</text>
+<circle cx="420" cy="300" r="4" fill="#111"/><text x="428" y="292" font-size="11">GND</text>
+<line x1="380" y1="300" x2="380" y2="145" stroke="#e00" stroke-width="2.5"/>
+<line x1="420" y1="300" x2="420" y2="195" stroke="#111" stroke-width="2.5"/>
+<!-- pino de dados (direita) -->
+<circle cx="560" cy="360" r="4" fill="#0a0"/><text x="552" y="356" font-size="12" text-anchor="end" font-weight="bold">GPIO18</text>
+<text x="470" y="380" font-size="10" fill="#555" text-anchor="middle">(dados da fita)</text>
+<!-- pinos dos botoes (base) -->
+<circle cx="390" cy="600" r="4" fill="#06c"/><text x="390" y="618" font-size="10" text-anchor="middle">GPIO25</text>
+<circle cx="445" cy="600" r="4" fill="#06c"/><text x="445" y="618" font-size="10" text-anchor="middle">GPIO26</text>
+<circle cx="500" cy="600" r="4" fill="#06c"/><text x="500" y="618" font-size="10" text-anchor="middle">GPIO27</text>
+
+<!-- BOTOES -->
+<text x="250" y="660" font-size="12" font-weight="bold">Botões (pino → botão → GND)</text>
+<g font-size="11" text-anchor="middle">
+  <!-- botao VM -->
+  <line x1="390" y1="600" x2="390" y2="660" stroke="#06c" stroke-width="2"/>
+  <rect x="375" y="660" width="30" height="16" rx="3" fill="#dde" stroke="#06c"/><text x="390" y="690" fill="#06c">VM</text>
+  <line x1="390" y1="676" x2="390" y2="700" stroke="#111" stroke-width="2"/>
+  <!-- botao AZ|VM -->
+  <line x1="445" y1="600" x2="445" y2="660" stroke="#06c" stroke-width="2"/>
+  <rect x="430" y="660" width="30" height="16" rx="3" fill="#dde" stroke="#06c"/><text x="445" y="690" fill="#06c">AZ|VM</text>
+  <line x1="445" y1="676" x2="445" y2="700" stroke="#111" stroke-width="2"/>
+  <!-- botao BR -->
+  <line x1="500" y1="600" x2="500" y2="660" stroke="#06c" stroke-width="2"/>
+  <rect x="485" y="660" width="30" height="16" rx="3" fill="#dde" stroke="#06c"/><text x="500" y="690" fill="#06c">BR</text>
+  <line x1="500" y1="676" x2="500" y2="700" stroke="#111" stroke-width="2"/>
+</g>
+<line x1="330" y1="700" x2="560" y2="700" stroke="#111" stroke-width="3"/>
+<text x="330" y="695" font-size="10" fill="#111">GND comum</text>
+
+<!-- RESISTOR 330 + nivel -->
+<line x1="560" y1="360" x2="640" y2="360" stroke="#0a0" stroke-width="2.5"/>
+<rect x="640" y="351" width="46" height="18" fill="#fff" stroke="#0a0"/><text x="663" y="364" font-size="10" text-anchor="middle">330 Ω</text>
+<line x1="686" y1="360" x2="760" y2="360" stroke="#0a0" stroke-width="2.5"/>
+<rect x="700" y="300" width="150" height="40" rx="5" fill="#f7f7e8" stroke="#aa0" stroke-dasharray="4 3"/>
+<text x="775" y="318" font-size="10" text-anchor="middle" fill="#880">level-shifter 3,3→5 V</text>
+<text x="775" y="332" font-size="9" text-anchor="middle" fill="#880">(opcional; ou XL6019 a 4,5 V)</text>
+
+<!-- CAP 1000uF perto da fita -->
+<line x1="790" y1="145" x2="790" y2="195" stroke="#444" stroke-width="2"/>
+<rect x="778" y="160" width="24" height="10" fill="#fff" stroke="#444"/>
+<text x="812" y="168" font-size="10" fill="#444">1000 µF</text>
+
+<!-- FITA WS2812B -->
+<rect x="830" y="380" width="200" height="150" rx="8" fill="#fff7d6" stroke="#333"/>
+<text x="930" y="408" font-size="14" text-anchor="middle" font-weight="bold">Fita WS2812B</text>
+<text x="930" y="426" font-size="11" text-anchor="middle" fill="#555">~30 LEDs (teste)</text>
+<rect x="852" y="452" width="22" height="22" rx="4" fill="#e00"/><rect x="884" y="452" width="22" height="22" rx="4" fill="#0b0"/><rect x="916" y="452" width="22" height="22" rx="4" fill="#00e"/>
+<text x="930" y="520" font-size="10" text-anchor="middle" fill="#555">entra pela ponta: 5V · DIN · GND</text>
+<!-- pads -->
+<circle cx="855" cy="380" r="4" fill="#e00"/><text x="847" y="376" font-size="10" text-anchor="end">5V</text>
+<circle cx="930" cy="380" r="4" fill="#0a0"/><text x="930" y="372" font-size="10" text-anchor="middle">DIN</text>
+<circle cx="1005" cy="380" r="4" fill="#111"/><text x="1013" y="376" font-size="10">GND</text>
+<!-- fita 5V -> bus -->
+<line x1="855" y1="380" x2="855" y2="145" stroke="#e00" stroke-width="2.5"/>
+<!-- dados 330 -> DIN -->
+<line x1="760" y1="360" x2="760" y2="340" stroke="#0a0" stroke-width="2.5"/>
+<line x1="760" y1="340" x2="930" y2="340" stroke="#0a0" stroke-width="2.5"/>
+<line x1="930" y1="340" x2="930" y2="380" stroke="#0a0" stroke-width="2.5" marker-end="url(#a)"/>
+<!-- fita GND -> bus -->
+<line x1="1005" y1="380" x2="1005" y2="195" stroke="#111" stroke-width="2.5"/>
+
+<text x="530" y="716" font-size="11" text-anchor="middle" fill="#555">GND de tudo no mesmo barramento (fonte, XL6019, ESP32, fita). Ajuste o XL6019 em 5,0 V ANTES de ligar a fita.</text>
+</svg>
