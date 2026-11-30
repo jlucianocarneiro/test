@@ -70,23 +70,37 @@ Modo     modo   = VERMELHO;       // modo selecionado
 uint32_t t0     = 0;
 const bool AZUL_NA_ESQUERDA = true;
 
-// ---- Paleta PCDF (padrão dos apps: azul-marinho + dourado) -----------
-// Validada pela banca (CEO Design + Visualis): contraste AA, cartões, etc.
-const uint16_t C_PRIM = lgfx::color565( 27, 58, 92);   // azul-marinho
+// ---- Paleta PCDF — TEMA ESCURO (padrão Registro Viatura, mais estiloso) ----
+// Azul-marinho profundo + dourado. Contraste AA sobre fundo escuro.
+const uint16_t C_BG0  = lgfx::color565( 13, 24, 38);   // fundo (topo)
+const uint16_t C_BG1  = lgfx::color565(  9, 16, 27);   // fundo (base)
+const uint16_t C_H0   = lgfx::color565( 31, 66,104);   // cabeçalho (topo)
+const uint16_t C_H1   = lgfx::color565( 10, 26, 46);   // cabeçalho (base) / texto sobre dourado
 const uint16_t C_ACC  = lgfx::color565(201,168, 76);   // dourado
-const uint16_t C_ACCD = lgfx::color565(184,148, 47);
-const uint16_t C_BG   = lgfx::color565(240,242,245);
-const uint16_t C_CARD = 0xFFFF;
-const uint16_t C_TINT = lgfx::color565(255,253,244);   // cartão ativo
-const uint16_t C_SUB  = lgfx::color565( 82, 96,106);   // texto secundário (AA)
-const uint16_t C_SUCC = lgfx::color565( 39,174, 96);
-const uint16_t C_BORD = lgfx::color565(223,230,233);
-const uint16_t C_GREY = lgfx::color565(150,160,170);
-const uint16_t C_OFFT = lgfx::color565( 70, 80, 88);
-const uint16_t C_VM   = lgfx::color565(231, 76, 60);
-const uint16_t C_AZ   = lgfx::color565( 41, 98,180);
+const uint16_t C_ACCL = lgfx::color565(227,198,120);   // dourado claro (brilho)
+const uint16_t C_ACCD = lgfx::color565(176,140, 44);   // dourado escuro
+const uint16_t C_CARD = lgfx::color565( 22, 38, 57);   // cartão
+const uint16_t C_CARDT= lgfx::color565( 30, 50, 74);   // cartão ativo
+const uint16_t C_BORD = lgfx::color565( 42, 64, 92);   // borda
+const uint16_t C_TXT  = lgfx::color565(234,241,248);   // texto
+const uint16_t C_SUB  = lgfx::color565(158,178,200);   // texto secundário (AA)
+const uint16_t C_SUCC = lgfx::color565( 46,204,113);
+const uint16_t C_GREY = lgfx::color565( 96,112,130);
+const uint16_t C_VM   = lgfx::color565(235, 85, 70);
+const uint16_t C_AZ   = lgfx::color565( 56,124,214);
 const uint16_t C_BR   = lgfx::color565(236,240,241);
-const uint16_t C_GCHIP= lgfx::color565(170,175,180);
+const uint16_t C_GCHIP= lgfx::color565(120,134,150);
+
+// preenche um retângulo com gradiente vertical (c1 no topo → c2 na base)
+void vgrad(int x, int y, int w, int h, uint16_t c1, uint16_t c2) {
+  int r1=(c1>>11)&0x1F, g1=(c1>>5)&0x3F, b1=c1&0x1F;
+  int r2=(c2>>11)&0x1F, g2=(c2>>5)&0x3F, b2=c2&0x1F;
+  for (int i=0;i<h;i++){
+    float t = h>1 ? (float)i/(h-1) : 0;
+    int r=r1+(int)((r2-r1)*t+0.5f), g=g1+(int)((g2-g1)*t+0.5f), b=b1+(int)((b2-b1)*t+0.5f);
+    tela.drawFastHLine(x, y+i, w, (uint16_t)((r<<11)|(g<<5)|b));
+  }
+}
 
 // ---- Botões na tela [x, y, w, h] (áreas de toque; layout aprovado) ---
 struct Botao { int x, y, w, h; const char* txt; };
@@ -95,53 +109,85 @@ Botao bModo[3] = { {12,138,296,80,""}, {12,226,296,80,""}, {12,314,296,80,""} };
 const char* mTit[3] = { "VERMELHO", "AZUL | VERMELHO", "BRANCO" };
 const char* mSub[3] = { "pisca - flash triplo", "metades alternando", "aceso fixo" };
 
+// Silhueta de viatura (marca-d'água) com a barra Rotolight acesa no teto.
+// ox = esquerda do carro, oy = linha do chão. Cores bem sutis sobre o cabeçalho.
+void viatura(int ox, int oy) {
+  const uint16_t CAR = lgfx::color565( 24, 44, 68);   // carroceria (sutil)
+  const uint16_t WIN = lgfx::color565( 16, 32, 52);   // vidros (mais escuro)
+  const uint16_t RIM = lgfx::color565( 40, 62, 90);   // aro
+  // rodas
+  tela.fillCircle(ox+20, oy, 7, C_BG1); tela.drawCircle(ox+20, oy, 7, RIM);
+  tela.fillCircle(ox+92, oy, 7, C_BG1); tela.drawCircle(ox+92, oy, 7, RIM);
+  // carroceria (parte baixa)
+  tela.fillRoundRect(ox+2, oy-17, 108, 14, 5, CAR);
+  // cabine (trapézio)
+  tela.fillTriangle(ox+28,oy-17, ox+40,oy-31, ox+86,oy-17, CAR);
+  tela.fillTriangle(ox+40,oy-31, ox+74,oy-31, ox+86,oy-17, CAR);
+  // vidros
+  tela.fillTriangle(ox+34,oy-18, ox+43,oy-29, ox+55,oy-18, WIN);
+  tela.fillTriangle(ox+59,oy-18, ox+71,oy-29, ox+80,oy-18, WIN);
+  // barra Rotolight no teto (acesa: azul | vermelho)
+  tela.fillRoundRect(ox+47, oy-35, 11, 4, 1, C_AZ);
+  tela.fillRoundRect(ox+58, oy-35, 11, 4, 1, C_VM);
+}
+
 void desenhaUI() {
-  tela.fillScreen(C_BG);
-  // CABEÇALHO
-  tela.fillRect(0, 0, 320, 66, C_PRIM);
+  // FUNDO (gradiente escuro)
+  vgrad(0, 0, 320, 480, C_BG0, C_BG1);
+  // CABEÇALHO (gradiente azul-marinho + filete dourado)
+  vgrad(0, 0, 320, 66, C_H0, C_H1);
+  viatura(192, 56);                       // marca-d'água no cabeçalho (direita)
+  tela.drawFastHLine(0, 66, 320, C_ACC);
+  tela.drawFastHLine(0, 67, 320, C_ACCD);
   // brasão oficial da PCDF, sobre um chip branco (padrão dos apps)
   tela.fillRoundRect(14, 9, 40, 48, 6, 0xFFFF);
-  // PNG 60x80 escalado ~0,55 → ~33x44, centralizado no chip
   tela.drawPng(brasao_pcdf_png, brasao_pcdf_png_len, 17, 11, 0, 0, 0, 0, 0.55f, 0.55f);
   tela.setTextColor(0xFFFF); tela.setTextDatum(middle_left);
   tela.setTextSize(2); tela.drawString("ROTOLIGHT", 62, 24);
-  tela.setTextSize(1); tela.setTextColor(lgfx::color565(205,214,228));
+  tela.setTextSize(1); tela.setTextColor(C_ACCL);
   tela.drawString("Controle da barra de sinalizacao", 62, 48);
   // BARRA DE STATUS
-  tela.fillRoundRect(12, 78, 296, 48, 8, C_CARD);
-  tela.drawRoundRect(12, 78, 296, 48, 8, C_BORD);
-  tela.fillRoundRect(12, 78, 8, 48, 4, ligado ? C_SUCC : C_GREY);
+  tela.fillRoundRect(12, 82, 296, 48, 10, C_CARD);
+  tela.drawRoundRect(12, 82, 296, 48, 10, C_BORD);
+  tela.fillRoundRect(12, 82, 8, 48, 4, ligado ? C_SUCC : C_GREY);
   tela.setTextDatum(middle_left); tela.setTextSize(2);
-  tela.setTextColor(ligado ? C_PRIM : C_OFFT);
-  tela.drawString(ligado ? "LIGADA" : "DESLIGADA", 34, 94);
+  tela.setTextColor(ligado ? C_TXT : C_SUB);
+  tela.drawString(ligado ? "LIGADA" : "DESLIGADA", 34, 98);
   tela.setTextSize(1); tela.setTextColor(C_SUB);
-  if (ligado) tela.drawString((String("Modo: ") + mTit[modo]).c_str(), 34, 113);
-  else        tela.drawString("Toque num modo para ligar", 34, 113);
+  if (ligado) tela.drawString((String("Modo: ") + mTit[modo]).c_str(), 34, 117);
+  else        tela.drawString("Toque num modo para ligar", 34, 117);
   // CARTÕES DE MODO
   for (int i = 0; i < 3; i++) {
     const Botao& b = bModo[i]; bool at = ligado && modo == (Modo)i;
-    tela.fillRoundRect(b.x, b.y, b.w, b.h, 12, at ? C_TINT : C_CARD);
-    tela.drawRoundRect(b.x, b.y, b.w, b.h, 12, at ? C_ACC : C_BORD);
-    if (at) tela.drawRoundRect(b.x+1, b.y+1, b.w-2, b.h-2, 11, C_ACC);
-    int cx = b.x + 32, cy = b.y + 40;
+    tela.fillRoundRect(b.x, b.y, b.w, b.h, 14, at ? C_CARDT : C_CARD);
+    if (at) {                              // brilho dourado no ativo
+      tela.drawRoundRect(b.x-1, b.y-1, b.w+2, b.h+2, 15, C_ACCD);
+      tela.drawRoundRect(b.x,   b.y,   b.w,   b.h,   14, C_ACC);
+      tela.drawRoundRect(b.x+1, b.y+1, b.w-2, b.h-2, 13, C_ACC);
+    } else {
+      tela.drawRoundRect(b.x, b.y, b.w, b.h, 14, C_BORD);
+    }
+    int cx = b.x + 34, cy = b.y + 40;
+    tela.fillCircle(cx, cy, 21, at ? C_CARDT : C_CARD);   // halo do chip
     if (i == 1) { tela.fillArc(cx, cy, 0, 18, 90, 270, C_AZ); tela.fillArc(cx, cy, 0, 18, 270, 450, C_VM); }
     else        tela.fillCircle(cx, cy, 18, i == 0 ? C_VM : C_BR);
     tela.drawCircle(cx, cy, 18, C_GCHIP);
-    tela.setTextDatum(middle_left); tela.setTextColor(C_PRIM); tela.setTextSize(2);
-    tela.drawString(mTit[i], b.x + 64, b.y + 30);
+    tela.setTextDatum(middle_left); tela.setTextColor(C_TXT); tela.setTextSize(2);
+    tela.drawString(mTit[i], b.x + 66, b.y + 30);
     tela.setTextSize(1); tela.setTextColor(C_SUB);
-    tela.drawString(mSub[i], b.x + 64, b.y + 54);
-    if (at) { tela.fillCircle(b.x + b.w - 24, cy, 11, C_ACC);
-              tela.setTextColor(C_PRIM); tela.setTextDatum(middle_center); tela.setTextSize(1);
-              tela.drawString("OK", b.x + b.w - 24, cy); }
+    tela.drawString(mSub[i], b.x + 66, b.y + 54);
+    if (at) { tela.fillCircle(b.x + b.w - 26, cy, 11, C_ACC);
+              tela.setTextColor(C_H1); tela.setTextDatum(middle_center); tela.setTextSize(1);
+              tela.drawString("OK", b.x + b.w - 26, cy); }
   }
-  // BOTÃO DE AÇÃO (dourado)
+  // BOTÃO DE AÇÃO (pílula dourada)
   tela.fillRoundRect(bPower.x, bPower.y, bPower.w, bPower.h, 24, C_ACC);
-  tela.drawRoundRect(bPower.x, bPower.y, bPower.w, bPower.h, 24, C_ACCD);
-  tela.setTextColor(C_PRIM); tela.setTextDatum(middle_center); tela.setTextSize(2);
+  tela.drawRoundRect(bPower.x,   bPower.y,   bPower.w,   bPower.h,   24, C_ACCL);
+  tela.drawRoundRect(bPower.x+1, bPower.y+1, bPower.w-2, bPower.h-2, 23, C_ACCD);
+  tela.setTextColor(C_H1); tela.setTextDatum(middle_center); tela.setTextSize(2);
   tela.drawString(ligado ? "DESLIGAR BARRA" : "LIGAR BARRA", bPower.x + bPower.w/2, bPower.y + bPower.h/2);
   // RODAPÉ
-  tela.setTextSize(1); tela.setTextColor(C_SUB);
+  tela.setTextSize(1); tela.setTextColor(C_GREY); tela.setTextDatum(middle_center);
   tela.drawString("Ferramenta interna - PCDF - 8a DP", 160, 468);
 }
 
