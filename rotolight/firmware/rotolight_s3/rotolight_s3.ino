@@ -12,13 +12,25 @@
 // Bibliotecas (Arduino IDE → Gerenciar bibliotecas):
 //   - LovyanGFX  (tela + touch capacitivo, configurável)
 //   - FastLED    (fita WS2812B)
-// Placa: "ESP32S3 Dev Module". PSRAM conforme o módulo.
 //
-// >>> CONFIRMAR PARA A SUA PLACA <<<  (bloco CONFIG_TELA abaixo)
-// Módulos 4,0" 320×480 capacitivos variam o driver (ST7796 / ILI9488) e o
-// touch (GT911 / FT5x06) e a PINAGEM. Os valores abaixo são o palpite mais
-// comum (ST7796 SPI + GT911 I2C). Ajuste driver e pinos ao seu módulo, ou
-// me passe o modelo/link que eu travo a configuração.
+// PLACA CONFIRMADA (esptool, 01/12/2026): ESP32-S3R8
+//   - ESP32-S3 (QFN56) rev v0.2, Dual Core + LP, 240 MHz
+//   - PSRAM 8 MB embutida OCTAL (OPI)   -> IDE: "OPI PSRAM"
+//   - Flash 16 MB, modo QIO, 3,3 V      -> IDE: "16MB (128Mb)"
+//   - USB nativo Serial/JTAG (303a:1001) -> IDE: USB Mode "Hardware CDC and JTAG",
+//                                           "USB CDC On Boot: Enabled"
+//   - Porta: /dev/ttyACM0   ·   MAC 1c:29:04:52:3f:28
+//
+//   arduino-cli (FQBN):
+//     esp32:esp32:esp32s3:USBMode=hwcdc,CDCOnBoot=cdc,PSRAM=opi,FlashMode=qio,FlashSize=16M
+//     compile: arduino-cli compile --fqbn <FQBN> firmware/rotolight_s3
+//     upload : arduino-cli upload -p /dev/ttyACM0 --fqbn <FQBN> firmware/rotolight_s3
+//
+// >>> FALTA CONFIRMAR: display + touch (bloco CONFIG_TELA abaixo) <<<
+// O USB não revela o driver do display (ST7796 / ILI9488 / ...) nem o touch
+// (GT911 / FT5x06) nem a PINAGEM — isso é específico da placa. Informe o
+// modelo/foto, OU rode o sketch de varredura I2C para achar o endereço do
+// touch (GT911=0x5D/0x14, FT5x06/FT6236=0x38) e ir travando a configuração.
 // =====================================================================
 #define LGFX_USE_V1
 #include <LovyanGFX.hpp>
