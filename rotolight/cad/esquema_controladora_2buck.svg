@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="660" viewBox="0 0 1080 660" font-family="Arial">
+<rect width="1080" height="660" fill="#fff"/>
+<text x="540" y="30" font-size="20" text-anchor="middle" font-weight="bold">Rotolight — teste com 2× XL6019 em OR (diodos na saída, sem retorno)</text>
+<text x="540" y="52" font-size="13" text-anchor="middle" fill="#555">laranja = 12 V · vermelho = 5 V · preto = GND · verde = dados — ESP32-S3 (placa ES3C40P)</text>
+<defs>
+  <marker id="a" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#333"/></marker>
+</defs>
+
+<!-- FONTE 12V -->
+<rect x="24" y="150" width="130" height="150" rx="6" fill="#fde8cf" stroke="#a60"/>
+<text x="89" y="180" font-size="13" text-anchor="middle" font-weight="bold">Fonte 12 V</text>
+<text x="89" y="198" font-size="11" text-anchor="middle" fill="#555">bancada ou</text>
+<text x="89" y="212" font-size="11" text-anchor="middle" fill="#555">12 V do carro</text>
+<circle cx="154" cy="190" r="4" fill="#e8820c"/><text x="146" y="186" font-size="11" text-anchor="end">+12</text>
+<circle cx="154" cy="270" r="4" fill="#111"/><text x="146" y="274" font-size="11" text-anchor="end">GND</text>
+
+<!-- XL6019 A -->
+<rect x="210" y="110" width="160" height="90" rx="6" fill="#eef3f8" stroke="#2a6f97"/>
+<text x="290" y="134" font-size="13" text-anchor="middle" font-weight="bold">XL6019 — A</text>
+<text x="290" y="150" font-size="10" text-anchor="middle" fill="#c0392b">ajustar OUT ≈ 5,4 V</text>
+<circle cx="210" cy="140" r="4" fill="#e8820c"/><text x="218" y="136" font-size="10">IN+</text>
+<circle cx="210" cy="180" r="4" fill="#111"/><text x="218" y="184" font-size="10">IN−</text>
+<circle cx="370" cy="140" r="4" fill="#e00"/><text x="362" y="136" font-size="10" text-anchor="end">OUT+</text>
+<circle cx="370" cy="180" r="4" fill="#111"/><text x="362" y="184" font-size="10" text-anchor="end">OUT−</text>
+
+<!-- XL6019 B -->
+<rect x="210" y="230" width="160" height="90" rx="6" fill="#eef3f8" stroke="#2a6f97"/>
+<text x="290" y="254" font-size="13" text-anchor="middle" font-weight="bold">XL6019 — B</text>
+<text x="290" y="270" font-size="10" text-anchor="middle" fill="#c0392b">ajustar OUT ≈ 5,4 V</text>
+<circle cx="210" cy="260" r="4" fill="#e8820c"/><text x="218" y="256" font-size="10">IN+</text>
+<circle cx="210" cy="300" r="4" fill="#111"/><text x="218" y="304" font-size="10">IN−</text>
+<circle cx="370" cy="260" r="4" fill="#e00"/><text x="362" y="256" font-size="10" text-anchor="end">OUT+</text>
+<circle cx="370" cy="300" r="4" fill="#111"/><text x="362" y="304" font-size="10" text-anchor="end">OUT−</text>
+
+<!-- 12V da fonte para os dois IN+ -->
+<line x1="154" y1="190" x2="180" y2="190" stroke="#e8820c" stroke-width="2.5"/>
+<line x1="180" y1="140" x2="180" y2="300" stroke="#e8820c" stroke-width="2.5"/>
+<line x1="180" y1="140" x2="210" y2="140" stroke="#e8820c" stroke-width="2.5" marker-end="url(#a)"/>
+<line x1="180" y1="260" x2="210" y2="260" stroke="#e8820c" stroke-width="2.5" marker-end="url(#a)"/>
+<!-- GND da fonte para os dois IN- (e barramento) -->
+<line x1="154" y1="270" x2="168" y2="270" stroke="#111" stroke-width="2.5"/>
+<line x1="168" y1="180" x2="168" y2="300" stroke="#111" stroke-width="2.5"/>
+<line x1="168" y1="180" x2="210" y2="180" stroke="#111" stroke-width="2.5" marker-end="url(#a)"/>
+<line x1="168" y1="300" x2="210" y2="300" stroke="#111" stroke-width="2.5" marker-end="url(#a)"/>
+
+<!-- DIODOS Schottky nas saídas -->
+<!-- diodo A -->
+<line x1="370" y1="140" x2="400" y2="140" stroke="#e00" stroke-width="2.5"/>
+<polygon points="400,132 400,148 414,140" fill="#333"/>
+<line x1="414" y1="132" x2="414" y2="148" stroke="#333" stroke-width="2.5"/>
+<line x1="414" y1="140" x2="470" y2="140" stroke="#e00" stroke-width="2.5"/>
+<text x="407" y="124" font-size="10" text-anchor="middle" fill="#333">D1</text>
+<!-- diodo B -->
+<line x1="370" y1="260" x2="400" y2="260" stroke="#e00" stroke-width="2.5"/>
+<polygon points="400,252 400,268 414,260" fill="#333"/>
+<line x1="414" y1="252" x2="414" y2="268" stroke="#333" stroke-width="2.5"/>
+<line x1="414" y1="260" x2="470" y2="260" stroke="#e00" stroke-width="2.5"/>
+<text x="407" y="286" font-size="10" text-anchor="middle" fill="#333">D2</text>
+<text x="470" y="210" font-size="11" text-anchor="middle" fill="#880">Schottky ≥ 3 A</text>
+<text x="470" y="224" font-size="10" text-anchor="middle" fill="#880">1N5822 / SR340 / SS34</text>
+
+<!-- NÓ comum 5V (após diodos) -->
+<line x1="470" y1="140" x2="470" y2="260" stroke="#e00" stroke-width="3"/>
+<circle cx="470" cy="200" r="4" fill="#e00"/>
+<!-- BARRAMENTO 5V e GND -->
+<line x1="470" y1="200" x2="1040" y2="200" stroke="#e00" stroke-width="3"/>
+<text x="486" y="193" font-size="12" fill="#e00" font-weight="bold">trilho 5 V</text>
+<text x="640" y="193" font-size="10" fill="#c0392b">medir ~5,0 V sob carga</text>
+<line x1="168" y1="300" x2="168" y2="470" stroke="#111" stroke-width="2.5"/>
+<line x1="168" y1="470" x2="1040" y2="470" stroke="#111" stroke-width="3"/>
+<text x="186" y="463" font-size="12" fill="#111" font-weight="bold">GND comum</text>
+
+<!-- ESP32-S3 (placa ES3C40P) -->
+<rect x="520" y="250" width="210" height="170" rx="8" fill="#f4f4f4" stroke="#333"/>
+<text x="625" y="276" font-size="14" text-anchor="middle" font-weight="bold">ESP32-S3</text>
+<text x="625" y="293" font-size="11" text-anchor="middle" fill="#555">placa ES3C40P (tela+touch)</text>
+<circle cx="560" cy="250" r="4" fill="#e00"/><text x="552" y="243" font-size="11" text-anchor="end">5V</text>
+<circle cx="600" cy="250" r="4" fill="#111"/><text x="608" y="243" font-size="11">GND</text>
+<line x1="560" y1="250" x2="560" y2="200" stroke="#e00" stroke-width="2.5"/>
+<line x1="600" y1="250" x2="600" y2="470" stroke="#111" stroke-width="2.5"/>
+<circle cx="730" cy="330" r="4" fill="#0a0"/><text x="722" y="326" font-size="12" text-anchor="end" font-weight="bold">GPIO14</text>
+<text x="625" y="350" font-size="10" fill="#555" text-anchor="middle">(dados da fita)</text>
+
+<!-- RESISTOR 330 -->
+<line x1="730" y1="330" x2="770" y2="330" stroke="#0a0" stroke-width="2.5"/>
+<rect x="770" y="321" width="46" height="18" fill="#fff" stroke="#0a0"/><text x="793" y="334" font-size="10" text-anchor="middle">330 Ω</text>
+<line x1="816" y1="330" x2="860" y2="330" stroke="#0a0" stroke-width="2.5"/>
+
+<!-- CAP 1000uF -->
+<line x1="890" y1="200" x2="890" y2="470" stroke="#444" stroke-width="1.5" stroke-dasharray="3 2"/>
+<rect x="878" y="250" width="24" height="10" fill="#fff" stroke="#444"/>
+<text x="912" y="258" font-size="10" fill="#444">1000 µF</text>
+
+<!-- FITA WS2812B -->
+<rect x="840" y="300" width="200" height="140" rx="8" fill="#fff7d6" stroke="#333"/>
+<text x="940" y="326" font-size="14" text-anchor="middle" font-weight="bold">Fita WS2812B</text>
+<text x="940" y="344" font-size="11" text-anchor="middle" fill="#555">BTF-Lighting 144/m</text>
+<text x="940" y="360" font-size="11" text-anchor="middle" fill="#555">trecho de teste</text>
+<rect x="866" y="384" width="20" height="20" rx="4" fill="#e00"/><rect x="896" y="384" width="20" height="20" rx="4" fill="#0b0"/><rect x="926" y="384" width="20" height="20" rx="4" fill="#00e"/>
+<circle cx="865" cy="300" r="4" fill="#e00"/><text x="857" y="296" font-size="10" text-anchor="end">5V</text>
+<circle cx="940" cy="300" r="4" fill="#0a0"/><text x="940" y="292" font-size="10" text-anchor="middle">DIN</text>
+<circle cx="1015" cy="300" r="4" fill="#111"/><text x="1023" y="296" font-size="10">GND</text>
+<line x1="865" y1="300" x2="865" y2="200" stroke="#e00" stroke-width="2.5"/>
+<line x1="860" y1="330" x2="860" y2="280" stroke="#0a0" stroke-width="2.5"/>
+<line x1="860" y1="280" x2="940" y2="280" stroke="#0a0" stroke-width="2.5"/>
+<line x1="940" y1="280" x2="940" y2="300" stroke="#0a0" stroke-width="2.5" marker-end="url(#a)"/>
+<line x1="1015" y1="300" x2="1015" y2="470" stroke="#111" stroke-width="2.5"/>
+
+<!-- NOTAS -->
+<rect x="24" y="510" width="1016" height="120" rx="6" fill="#f7f9fb" stroke="#ccd"/>
+<text x="40" y="534" font-size="13" font-weight="bold" fill="#2a6f97">Procedimento e cuidados</text>
+<text x="40" y="556" font-size="12" fill="#333">1. Ajuste CADA buck isolado (sem diodo/carga) para ≈ 5,4 V. Depois ligue os diodos e junte no trilho.</text>
+<text x="40" y="575" font-size="12" fill="#333">2. Com a fita ligada, meça o trilho: deve ficar ~5,0 V. Reajuste se necessário (WS2812B aceita 4,5–5,5 V).</text>
+<text x="40" y="594" font-size="12" fill="#333">3. Suba o nº de LEDs aos poucos no branco cheio e cheque a TEMPERATURA dos dois bucks e dos diodos.</text>
+<text x="40" y="613" font-size="12" fill="#333">4. GND de tudo no mesmo barramento. A divisão de corrente é desigual — os diodos só impedem o retorno.</text>
+</svg>

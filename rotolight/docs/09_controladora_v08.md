@@ -37,11 +37,22 @@ No pior caso (modo **BRANCO**, ~60 mA/LED), 1,8 A ÷ 0,06 ≈ **30 LEDs**. Por i
 - **Confira a temperatura do XL6019 sob carga.** Se ficar frio, dá para subir `N_LEDS`.
 - Para a **barra inteira de 1 m (144 LEDs)** no carro, aí sim é preciso um **buck 12→5 V dedicado de 5–10 A** (único item a comprar — ver abaixo).
 
+## Alimentação do teste: 2× XL6019 em OR (diodos na saída)
+
+Para acender mais LEDs no teste sem comprar o buck dedicado, usam-se **dois XL6019 em paralelo** com um **diodo Schottky na saída de cada um** (ligação "OR"). Os diodos impedem o **retorno** de corrente de um buck para o outro; a divisão de corrente ainda é desigual, mas soma com segurança. Esquema: `cad/esquema_controladora_2buck.svg`.
+
+- **Diodos:** Schottky de **≥ 3 A**, Vf baixo — **1N5822**, **SR340** ou **SS34**.
+- **Ajuste:** com o diodo caindo ~0,4 V, regule **cada buck isolado para ≈ 5,4 V**; depois junte no trilho e **meça ~5,0 V sob carga** (a WS2812B aceita 4,5–5,5 V).
+- **Procedimento seguro:** suba o nº de LEDs aos poucos no **branco cheio** e **cheque a temperatura** dos dois bucks e dos diodos. Pare quando esquentarem.
+- **GND comum** entre fonte, os dois bucks, o ESP32-S3 e a fita. Dado da fita no **GPIO14** ──[330 Ω]── DIN; `1000 µF` na entrada da fita.
+- **Expectativa:** com 2× ~2 A em OR, dá para testar bem mais que 30 LEDs (confirmar por temperatura). **Não serve** para a barra inteira (144 LEDs ≈ 8,6 A) — aí é o buck dedicado 5–10 A.
+
 ## Lista de compras — só o que falta
 
 **Para o teste: nada.** ESP32, XL6019, capacitor, resistor, botões e conector já estão no estoque.
 
 **Opcional (recomendado) para o teste:**
+- **2 diodos Schottky ≥ 3 A** (1N5822 / SR340 / SS34) — para ligar os **dois XL6019 em OR** e acender mais LEDs no teste (ver seção acima). ~R$ 2–5 cada.
 - **Level-shifter 3,3→5 V** (74AHCT125 ou módulo) — para o dado da WS2812B sair certinho em 5 V. ~R$ 5–15. (Dá para testar sem, ajustando o XL6019 para ~4,5 V.)
 - Resistor **330 Ω** exato (o kit tem 220 Ω, que serve).
 
