@@ -10,6 +10,9 @@
 //        VARREDURA (ponto vermelho vai e volta com rastro)
 //   p.2  GIROFLEX · BLOCOS AZ/VM (xadrez) · ESTROBO (branco duplo) · SETA (âmbar)
 //   p.3  CRUZADO (centro→pontas) · VARREDURA DUPLA (AZ×VM) · RESPIRACAO (azul)
+// Voz (ESP-SR, offline, inglês): "Hi ESP" acende a luz de escuta azul (barra
+// inferior da tela + LED RGB IO42); "Turn lights on" liga em AZUL|VERMELHO,
+// "Turn lights off" desliga. Upload exige srmodels.bin (firmware/voz_esp_sr).
 // A fita é a SEZO WS2812B (5 V, 144 LED/m). No teste, alimentada pelo
 // buck-boost XL6019 → só ~30 LEDs no brilho cheio (ver doc 09).
 //
