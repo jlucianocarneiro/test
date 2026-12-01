@@ -38,36 +38,38 @@
 #include "brasao_pcdf.h"       // brasao oficial da PCDF embutido (PNG 60x80)
 
 // ---- Fita -----------------------------------------------------------
-#define PINO_DADOS   1            // GPIO livre p/ o DIN da fita — AJUSTAR ao pino exposto da sua placa
+#define PINO_DADOS   14           // IO14: livre no conector de expansão (P3/P4) da ES3C40P. NÃO usar IO1 (Audio_EN)
 #define ORDEM_CORES  GRB
 const uint16_t N_LEDS   = 30;     // TESTE (limite do XL6019). Barra inteira = 144 com buck dedicado
 const uint16_t LIMITE_mA = 1800;  // teto de corrente compatível com o XL6019
 CRGB leds[N_LEDS];
 
-// ---- CONFIG_TELA: display + touch (AJUSTAR AO MÓDULO) ----------------
+// ---- CONFIG_TELA: LCDwiki ES3C40P (4,0" IPS) -------------------------
+// Pinagem da Tabela 2.1 do manual ES3C40P; touch confirmado pelo detecta_i2c
+// (FT6336U em 0x38 no SDA=16/SCL=15; ES8311 em 0x18 no mesmo barramento).
 class LGFX : public lgfx::LGFX_Device {
-  lgfx::Panel_ST7796  _panel;     // troque p/ Panel_ILI9488 se for o caso
+  lgfx::Panel_ST7796  _panel;     // ST7796S, 320x480, SPI 4 fios
   lgfx::Bus_SPI       _bus;
   lgfx::Light_PWM     _light;
-  lgfx::Touch_GT911   _touch;     // troque p/ Touch_FT5x06 se for o caso
+  lgfx::Touch_FT5x06  _touch;     // FT6336U (família FT5x06), endereço 0x38
 public:
   LGFX(void) {
     { auto c = _bus.config();
       c.spi_host = SPI2_HOST; c.spi_mode = 0; c.freq_write = 40000000;
-      c.pin_sclk = 12; c.pin_mosi = 11; c.pin_miso = 13; c.pin_dc = 3;  // AJUSTAR
+      c.pin_sclk = 12; c.pin_mosi = 11; c.pin_miso = 13; c.pin_dc = 46;  // TFT_SCK/MOSI/MISO/RS
       _bus.config(c); _panel.setBus(&_bus); }
     { auto c = _panel.config();
-      c.pin_cs = 10; c.pin_rst = 5; c.pin_busy = -1;                     // AJUSTAR
+      c.pin_cs = 10; c.pin_rst = -1; c.pin_busy = -1;                    // TFT_RST = CHIP_PU (reset do ESP)
       c.panel_width = 320; c.panel_height = 480; c.offset_rotation = 0;
       c.readable = false; c.invert = true; c.rgb_order = false;
       _panel.config(c); }
     { auto c = _light.config();
-      c.pin_bl = 45; c.freq = 44100; c.pwm_channel = 7;                  // AJUSTAR (backlight)
+      c.pin_bl = 45; c.invert = false; c.freq = 44100; c.pwm_channel = 7; // TFT_BL: nível alto acende
       _light.config(c); _panel.setLight(&_light); }
     { auto c = _touch.config();
       c.x_min = 0; c.x_max = 319; c.y_min = 0; c.y_max = 479;
-      c.pin_int = 7; c.pin_sda = 8; c.pin_scl = 9; c.pin_rst = 6;        // AJUSTAR (I2C do touch)
-      c.i2c_port = 0; c.i2c_addr = 0x5D; c.freq = 400000;
+      c.pin_int = 17; c.pin_sda = 16; c.pin_scl = 15; c.pin_rst = 18;    // TP_INT/SDA/SCL/RST
+      c.i2c_port = 0; c.i2c_addr = 0x38; c.freq = 400000;
       _touch.config(c); _panel.setTouch(&_touch); }
     setPanel(&_panel);
   }
@@ -80,6 +82,7 @@ enum Modo : uint8_t { VERMELHO = 0, METADE = 1, BRANCO = 2 };
 bool     ligado = false;          // começa apagado
 Modo     modo   = VERMELHO;       // modo selecionado
 uint32_t t0     = 0;
+int16_t  faixaChave = -1;         // última fase da faixa animada (-1 = redesenhar)
 const bool AZUL_NA_ESQUERDA = true;
 
 // ---- Paleta PCDF — TEMA ESCURO (padrão Registro Viatura, mais estiloso) ----
@@ -118,6 +121,7 @@ void vgrad(int x, int y, int w, int h, uint16_t c1, uint16_t c2) {
 struct Botao { int x, y, w, h; const char* txt; };
 Botao bPower   = { 40, 404, 240, 48, "" };
 Botao bModo[3] = { {12,138,296,80,""}, {12,226,296,80,""}, {12,314,296,80,""} };
+bool dentro(const Botao& b, int x, int y);  // protótipo explícito: evita que o Arduino o gere antes da struct
 const char* mTit[3] = { "VERMELHO", "AZUL | VERMELHO", "BRANCO" };
 const char* mSub[3] = { "pisca - flash triplo", "metades alternando", "aceso fixo" };
 
@@ -217,7 +221,7 @@ void trataToque() {
     if (dentro(bPower, x, y)) { ligado = !ligado; mudou = true; }
     else for (int i = 0; i < 3; i++)
       if (dentro(bModo[i], x, y)) { modo = (Modo)i; ligado = true; t0 = millis(); mudou = true; }
-    if (mudou) desenhaUI();
+    if (mudou) { desenhaUI(); faixaChave = -1; }   // UI redesenhada: a faixa volta a ser pintada
   }
   tocadoAnt = tocando;
 }
@@ -229,26 +233,55 @@ void pintaMetades(CRGB e, CRGB d) {
   uint16_t meio = N_LEDS / 2;
   fill_solid(leds, meio, e); fill_solid(leds + meio, N_LEDS - meio, d);
 }
-void desenhaFita(uint32_t agora) {
-  if (!ligado) { pintaTudo(CRGB::Black); FastLED.show(); return; }
-  uint32_t t = agora - t0;
-  FastLED.setBrightness(255);
-  switch (modo) {
-    case VERMELHO:
-      pintaTudo(flashTriplo(t % 600) ? CRGB(255,0,0) : CRGB::Black);
-      break;
+// Fase do padrão no instante t (ms desde a seleção do modo):
+//   bit0 = metade ESQUERDA acesa, bit1 = metade DIREITA acesa.
+// Fonte única para a fita E para a faixa animada da tela (ficam em sincronia).
+uint8_t fasePadrao(Modo m, uint32_t t) {
+  switch (m) {
+    case VERMELHO: return flashTriplo(t % 600) ? 3 : 0;
     case METADE: {
       uint32_t c = t % 1000; bool primeira = c < 500; bool on = flashTriplo(c % 500);
-      CRGB az = CRGB(0,0,255), vm = CRGB(255,0,0), ap = CRGB::Black;
-      CRGB c1 = AZUL_NA_ESQUERDA ? az : vm, c2 = AZUL_NA_ESQUERDA ? vm : az;
-      pintaMetades(primeira ? (on?c1:ap) : ap, primeira ? ap : (on?c2:ap));
-      break;
+      return on ? (primeira ? 1 : 2) : 0;
     }
-    case BRANCO:
-      pintaTudo(CRGB(255,255,255));
-      break;
+    case BRANCO: return 3;
   }
+  return 0;
+}
+
+void desenhaFita(uint8_t fase) {
+  if (!ligado) { pintaTudo(CRGB::Black); FastLED.show(); return; }
+  FastLED.setBrightness(255);
+  CRGB e, d;                                   // cor de cada metade quando acesa
+  switch (modo) {
+    case VERMELHO: e = d = CRGB(255,0,0); break;
+    case METADE:   e = AZUL_NA_ESQUERDA ? CRGB(0,0,255) : CRGB(255,0,0);
+                   d = AZUL_NA_ESQUERDA ? CRGB(255,0,0) : CRGB(0,0,255); break;
+    default:       e = d = CRGB(255,255,255); break;
+  }
+  pintaMetades((fase & 1) ? e : CRGB::Black, (fase & 2) ? d : CRGB::Black);
   FastLED.show();
+}
+
+// ---- Faixa animada: filete fino logo abaixo do cartão ativo -----------
+// Fica no vão de 8 px entre os cartões e repete a fase da fita.
+const int FX_H = 4, FX_MARG = 18;              // altura e recuo lateral (px)
+const uint16_t C_TRILHO = lgfx::color565(32, 50, 74);   // fase apagada (trilho)
+
+void desenhaFaixa(uint8_t fase) {
+  if (!ligado) return;                         // UI desligada: desenhaUI já limpou
+  int16_t chave = modo * 4 + fase;
+  if (chave == faixaChave) return;             // só redesenha quando a fase muda
+  faixaChave = chave;
+  const Botao& b = bModo[modo];
+  int x = b.x + FX_MARG, y = b.y + b.h + 2, w = b.w - 2 * FX_MARG, meio = w / 2;
+  uint16_t ce, cd;
+  switch (modo) {
+    case VERMELHO: ce = cd = C_VM; break;
+    case METADE:   ce = AZUL_NA_ESQUERDA ? C_AZ : C_VM; cd = AZUL_NA_ESQUERDA ? C_VM : C_AZ; break;
+    default:       ce = cd = C_BR; break;
+  }
+  tela.fillRoundRect(x,        y, meio,     FX_H, 2, (fase & 1) ? ce : C_TRILHO);
+  tela.fillRoundRect(x + meio, y, w - meio, FX_H, 2, (fase & 2) ? cd : C_TRILHO);
 }
 
 // ---- Principal ------------------------------------------------------
@@ -262,5 +295,7 @@ void setup() {
 
 void loop() {
   trataToque();
-  desenhaFita(millis());
+  uint8_t fase = fasePadrao(modo, millis() - t0);
+  desenhaFita(fase);
+  desenhaFaixa(fase);
 }
