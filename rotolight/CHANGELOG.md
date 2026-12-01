@@ -16,7 +16,12 @@ Formato (mantido daqui pra frente): `Adicionado · Alterado · Corrigido · Remo
 - **Adicionado:** **faixa animada** de 4 px sob o cartão ativo, espelhando a fita LED a LED.
 - **Adicionado:** **11 modos** em 3 páginas de 4 cartões, com rolagem por deslize ou setas `<` `>`: Vermelho, Azul|Vermelho, Branco, **Varredura** (ponto vermelho vai e volta com rastro, estilo "Supermáquina"), **Giroflex**, **Blocos AZ/VM**, **Estrobo**, **Seta** (âmbar), **Cruzado**, **Varredura dupla**, **Respiração**.
 - **Alterado:** padrões centralizados em `calculaLeds()`; toque decidido ao soltar o dedo (distingue toque de deslize).
-- **Teste de bancada (01/12/2026):** tela, cores, touch, faixa animada e fita (30 LEDs no IO14) confirmados com 3 modos; Varredura e os 11 modos com páginas **gravados, aguardando confirmação visual**.
+- **Adicionado:** **comando de voz offline (ESP-SR, inglês)**: "**Hi ESP**" → "**Turn lights on**" liga sempre em AZUL|VERMELHO; "**Turn lights off**" desliga (também "Lights on/off", "Turn on/off Rotolight"). Microfone ES8311 (dados no **IO6**; o manual chama de I2S_DO, visto do codec), I²S estéreo, formato `"MN"`, ADC +28 dB. Partição `esp_sr_16` + `srmodels.bin` montado à mão (ver `firmware/voz_esp_sr/LEIAME.md`).
+- **Adicionado:** **luz de escuta estilo Alexa** após "Hi ESP": barra azul animada na borda inferior da tela + LED RGB da placa (IO42) pulsando em azul, até o comando ou ~6 s.
+- **Alterado:** modo padrão ao ligar a placa = **AZUL|VERMELHO**.
+- **Adicionado:** `firmware/grava_voz` (teste do microfone/coleta) e `coleta_voz.py`.
+- **Descartado (registrado):** detector próprio em português ("OK, ESP. Ligar Rotolight.", `firmware/voz_kws`): disparava com qualquer fala e ficou lento na placa; substituído pelo ESP-SR.
+- **Teste de bancada (01/12/2026):** tela, cores, touch, faixa animada e fita (30 LEDs no IO14) confirmados com 3 modos; 11 modos com páginas e comando de voz ESP-SR confirmados na bancada.
 
 ## [v0.8] — barra encostada no vidro + controladora ESP32  (atual)
 

@@ -32,9 +32,14 @@ Configuração da tela usada: `Panel_ST7796`, `invert = true`, `rgb_order = fals
 40 MHz, rotação 0 — **cores e touch conferidos na bancada**, sem ajuste extra.
 
 Estado do firmware `rotolight_s3`:
-- 3 modos originais + faixa animada: **testados e aprovados** (tela, touch, fita).
-- VARREDURA e a versão com **11 modos em 3 páginas** (deslize / `<` `>`):
-  gravados, **aguardando confirmação visual**.
+- 11 modos em 3 páginas, faixa animada e comando de voz: **testados na bancada**.
+
+## Comando de voz (ESP-SR, offline, inglês) — funcionando
+"Hi ESP" → luz azul (barra inferior da tela + LED IO42) → "Turn lights on" liga em
+AZUL|VERMELHO / "Turn lights off" desliga. FQBN com `PartitionScheme=esp_sr_16`
+e `srmodels.bin` gerado à mão — passo a passo em `firmware/voz_esp_sr/LEIAME.md`.
+Microfone: ES8311 configurado por I²C **antes** de `tela.init()` (o barramento
+fica com o touch depois); dados do mic no **IO6**, I²S estéreo, formato `"MN"`.
 
 ## Notas do ambiente (máquina Zorin)
 - `arduino-cli` 1.6.0 em `~/.local/bin`; core `esp32:esp32` 4.0.0; libs
@@ -43,9 +48,7 @@ Estado do firmware `rotolight_s3`:
   nada. Ler com pyserial ligando DTR (`s.dtr = True`).
 - O FQBN acima usa a partição padrão (**app de 1,3 MB**); o firmware ocupa ~36 %.
   Se crescer, acrescentar `PartitionScheme=...` com app maior (há 16 MB de flash).
-- **Push pendente:** esta máquina não tem credencial do GitHub (HTTPS sem token,
-  chave SSH `~/.ssh/id_ed25519` não cadastrada na conta). Commits ficam locais
-  até cadastrar a chave e trocar o remoto para SSH.
+- GitHub: `gh` autenticado (keyring) como jlucianocarneiro; push por HTTPS.
 
 ## Passos para abrir a sessão local
 ```bash

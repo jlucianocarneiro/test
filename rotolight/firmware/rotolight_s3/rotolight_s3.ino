@@ -26,7 +26,8 @@
 //   - Porta: /dev/ttyACM0   ·   MAC 1c:29:04:52:3f:28
 //
 //   arduino-cli (FQBN):
-//     esp32:esp32:esp32s3:USBMode=hwcdc,CDCOnBoot=cdc,PSRAM=opi,FlashMode=qio,FlashSize=16M
+//     esp32:esp32:esp32s3:USBMode=hwcdc,CDCOnBoot=cdc,PSRAM=opi,FlashMode=qio,FlashSize=16M,PartitionScheme=esp_sr_16
+//     (esp_sr_16 = app 3 MB + modelos de voz do ESP-SR; gravados junto no upload)
 //     compile: arduino-cli compile --fqbn <FQBN> firmware/rotolight_s3
 //     upload : arduino-cli upload -p /dev/ttyACM0 --fqbn <FQBN> firmware/rotolight_s3
 //
@@ -39,6 +40,16 @@
 #include <LovyanGFX.hpp>
 #include <FastLED.h>
 #include "brasao_pcdf.h"       // brasao oficial da PCDF embutido (PNG 60x80)
+
+// ---- Comando de voz (ESP-SR da Espressif, offline, em inglês) ----------
+// "Hi ESP" (palavra de ativação) -> "Turn on Rotolight" liga em AZUL|VERMELHO;
+// "Turn off Rotolight" desliga. Requer a partição esp_sr_16 (ver FQBN abaixo).
+#define COM_VOZ 1
+#if COM_VOZ
+  #include <Wire.h>
+  #include "ESP_I2S.h"
+  #include "ESP_SR.h"
+#endif
 
 // ---- Fita -----------------------------------------------------------
 #define PINO_DADOS   14           // IO14: livre no conector de expansão (P3/P4) da ES3C40P. NÃO usar IO1 (Audio_EN)
@@ -282,7 +293,11 @@ void desenhaUI() {
   tela.drawString(ligado ? "DESLIGAR BARRA" : "LIGAR BARRA", bPower.x + bPower.w/2, bPower.y + bPower.h/2);
   // RODAPÉ
   tela.setTextSize(1); tela.setTextColor(C_GREY); tela.setTextDatum(middle_center);
+#if COM_VOZ
+  tela.drawString("Ferramenta interna - PCDF - 8a DP  |  voz: \"Hi ESP\"", 160, 468);
+#else
   tela.drawString("Ferramenta interna - PCDF - 8a DP", 160, 468);
+#endif
   faixaChave = -1;                         // UI redesenhada: a faixa volta a ser pintada
 }
 
@@ -445,17 +460,139 @@ void desenhaFaixa() {
   }
 }
 
+// ---- Comando de voz: "Hi ESP" + "Turn on Rotolight" -> AZUL|VERMELHO ----
+#if COM_VOZ
+// Microfone: ES8311 (I2C 0x18 em SDA16/SCL15) -> I2S, dados no IO6.
+// O codec é configurado ANTES de tela.init(): depois disso o barramento
+// I2C fica com o touch (LovyanGFX), e o codec não precisa mais dele.
+I2SClass i2sVoz;
+enum { CMD_LIGAR, CMD_DESLIGAR };
+static const sr_cmd_t comandosVoz[] = {
+  { CMD_LIGAR,    "Turn lights on" },
+  { CMD_LIGAR,    "Turn on the lights" },
+  { CMD_LIGAR,    "Lights on" },
+  { CMD_DESLIGAR, "Turn lights off" },
+  { CMD_DESLIGAR, "Turn off the lights" },
+  { CMD_DESLIGAR, "Lights off" },
+  { CMD_LIGAR,    "Turn on Rotolight" },
+  { CMD_LIGAR,    "Rotolight on" },
+  { CMD_DESLIGAR, "Turn off Rotolight" },
+  { CMD_DESLIGAR, "Rotolight off" },
+};
+// O callback roda na tarefa do ESP-SR: só marca o evento; a UI trata no loop().
+volatile int8_t vozEvento = -1;          // -1 nada, 0 ligar, 1 desligar, 2 ativou, 3 tempo esgotado
+uint32_t avisoVozAte = 0;
+bool     escutando = false;          // após "Hi ESP", aguardando o comando (luz azul)
+uint32_t escutaDesde = 0;
+CRGB     ledPlaca[1];                // LED RGB da própria placa (IO42, endereçável)
+const int BARRA_Y = 475, BARRA_H = 5;   // barra azul na borda inferior da tela
+
+// Barra estilo "Alexa": azul de fundo + brilho ciano saindo do centro p/ as pontas.
+void desenhaBarraEscuta(uint32_t t) {
+  float fase = (t % 1200) / 1200.0f;                      // 1 ciclo a cada 1,2 s
+  tela.startWrite();
+  for (int x = 0; x < 320; x++) {
+    float d = fabsf(x - 160) / 160.0f;                    // 0 no centro, 1 nas pontas
+    float onda = 1.0f - fminf(1.0f, fabsf(d - fase) * 4.0f);   // faixa clara que se espalha
+    uint8_t r = 0 + (uint8_t)(60 * onda), g = 70 + (uint8_t)(150 * onda), b = 200 + (uint8_t)(55 * onda);
+    tela.writeFastVLine(x, BARRA_Y, BARRA_H, lgfx::color565(r, g, b));
+  }
+  tela.endWrite();
+  float pulso = 0.5f + 0.5f * sinf(t / 1200.0f * 6.2832f);
+  ledPlaca[0] = CRGB(0, (uint8_t)(20 + 40 * pulso), (uint8_t)(80 + 175 * pulso));
+}
+void apagaBarraEscuta() {
+  tela.fillRect(0, BARRA_Y, 320, BARRA_H, C_BG1);
+  ledPlaca[0] = CRGB::Black;
+}
+
+void aoOuvir(sr_event_t ev, int cmd, int frase) {
+  switch (ev) {
+    case SR_EVENT_WAKEWORD:  vozEvento = 2; ESP_SR.setMode(SR_MODE_COMMAND); break;   // "MN" = 1 mic: não há evento de canal
+    case SR_EVENT_TIMEOUT:   vozEvento = 3; ESP_SR.setMode(SR_MODE_WAKEWORD); break;
+    case SR_EVENT_COMMAND:   vozEvento = (cmd == CMD_LIGAR) ? 0 : 1; ESP_SR.setMode(SR_MODE_WAKEWORD); break;
+    default: break;
+  }
+  Serial.printf("[voz] evento=%d comando=%d frase=%d\n", (int)ev, cmd, frase);
+}
+
+static void esW(uint8_t r, uint8_t v) { Wire.beginTransmission(0x18); Wire.write(r); Wire.write(v); Wire.endTransmission(); }
+void iniciaMicrofone() {
+  i2sVoz.setTimeout(1000);
+  i2sVoz.setPins(5, 7, -1, 6, 4);                       // BCK, WS, DOUT, DIN(=IO6), MCLK
+  i2sVoz.begin(I2S_MODE_STD, 16000, I2S_DATA_BIT_WIDTH_16BIT, I2S_SLOT_MODE_STEREO);   // estéreo: testado no grava_voz (L=R)
+  delay(10);
+  Wire.begin(16, 15, 100000);
+  const uint8_t seq[][2] = {                            // mesma sequência do grava_voz
+    {0x00,0x1F},{0x00,0x00},{0x00,0x80},{0x01,0x3F},{0x02,0x00},{0x05,0x00},{0x03,0x10},
+    {0x04,0x10},{0x07,0x00},{0x08,0xFF},{0x06,0x03},{0x09,0x0C},{0x0A,0x0C},{0x0B,0x00},
+    {0x0C,0x00},{0x10,0x1F},{0x11,0x7F},{0x0D,0x01},{0x0E,0x02},{0x12,0x00},{0x13,0x10},
+    {0x1C,0x6A},{0x37,0x08},{0x14,0x1A},{0x16,0x04},{0x17,0xF7} };   // 0x17: ADC +28 dB
+  for (auto& r : seq) { esW(r[0], r[1]); if (r[0] == 0x00 && r[1] == 0x1F) delay(20); }
+  Wire.end();
+}
+
+void iniciaVoz() {
+  ESP_SR.onEvent(aoOuvir);
+  bool ok = ESP_SR.begin(i2sVoz, comandosVoz, sizeof(comandosVoz) / sizeof(sr_cmd_t),
+                         SR_CHANNELS_STEREO, SR_MODE_WAKEWORD, "MN");   // mic no canal esquerdo; direito ignorado
+  Serial.printf("[voz] ESP-SR %s\n", ok ? "pronto: diga \"Hi ESP\"" : "FALHOU");
+}
+
+// estado: 0 = ouvindo "Hi ESP", 1 = aguardando comando, 2 = ligou, 3 = desligou
+void rodapeVoz(int estado) {
+  tela.fillRect(0, 458, 320, 22, C_BG1);
+  tela.setTextSize(1); tela.setTextDatum(middle_center);
+  switch (estado) {
+    case 1: tela.setTextColor(C_ACCL); tela.drawString("VOZ: diga \"Turn lights on\"", 160, 468); break;
+    case 2: tela.setTextColor(C_ACC);  tela.drawString("COMANDO DE VOZ: LIGAR ROTOLIGHT", 160, 468); break;
+    case 3: tela.setTextColor(C_ACC);  tela.drawString("COMANDO DE VOZ: DESLIGAR ROTOLIGHT", 160, 468); break;
+    default: tela.setTextColor(C_GREY); tela.drawString("Ferramenta interna - PCDF - 8a DP  |  voz: \"Hi ESP\"", 160, 468); break;
+  }
+}
+#endif
+
 // ---- Principal ------------------------------------------------------
 void setup() {
+  Serial.begin(115200);
   FastLED.addLeds<WS2812B, PINO_DADOS, ORDEM_CORES>(leds, N_LEDS);
+#if COM_VOZ
+  FastLED.addLeds<WS2812B, 42, GRB>(ledPlaca, 1);   // LED RGB da placa (IO42): luz de escuta
+#endif
   FastLED.setMaxPowerInVoltsAndMilliamps(5, LIMITE_mA);
   pintaTudo(CRGB::Black); FastLED.show();
+#if COM_VOZ
+  iniciaMicrofone();                       // antes da tela: usa o I2C do touch
+#endif
   tela.init(); tela.setRotation(0); tela.setBrightness(200);
   desenhaUI();
+#if COM_VOZ
+  iniciaVoz();
+#endif
 }
 
 void loop() {
   trataToque();
+#if COM_VOZ
+  int8_t ev = vozEvento;
+  if (ev >= 0) {
+    vozEvento = -1;
+    if (ev == 0) {                         // ligar: sempre em AZUL|VERMELHO
+      modo = METADE; ligado = true; t0 = millis(); pagina = (int)METADE / POR_PAG;
+      desenhaUI(); rodapeVoz(2); avisoVozAte = millis() + 3000;
+    } else if (ev == 1) {
+      ligado = false; desenhaUI(); rodapeVoz(3); avisoVozAte = millis() + 3000;
+    } else if (ev == 2) { rodapeVoz(1); avisoVozAte = millis() + 6000; escutando = true; escutaDesde = millis(); }
+    else                { rodapeVoz(0); avisoVozAte = 0; }
+    if (ev != 2 && escutando) { escutando = false; apagaBarraEscuta(); }
+  }
+  if (escutando) {
+    static uint32_t ultBarra = 0;
+    if (millis() - ultBarra >= 33) { ultBarra = millis(); desenhaBarraEscuta(millis() - escutaDesde); }
+    if (millis() - escutaDesde > 7000) { escutando = false; apagaBarraEscuta(); }   // segurança
+  }
+  if (avisoVozAte && millis() > avisoVozAte) { avisoVozAte = 0; rodapeVoz(0); }
+#endif
   desenhaFita();
   desenhaFaixa();
 }
