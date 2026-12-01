@@ -90,7 +90,7 @@ enum Modo : uint8_t {
 const int POR_PAG = 4;
 const int N_PAG   = (N_MODOS + POR_PAG - 1) / POR_PAG;
 bool     ligado = false;          // começa apagado
-Modo     modo   = VERMELHO;       // modo selecionado
+Modo     modo   = METADE;         // modo selecionado (padrão: AZUL|VERMELHO, também usado pelo comando de voz)
 int      pagina = 0;              // página de cartões visível
 uint32_t t0     = 0;
 int32_t  faixaChave = -1;         // assinatura da última faixa desenhada (-1 = redesenhar)
