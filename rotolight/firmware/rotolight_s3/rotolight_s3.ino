@@ -1,11 +1,15 @@
 // =====================================================================
 // Rotolight LED v0.8 — controladora de TESTE no ESP32-S3 com tela touch 4,0"
 //
-// Interface na tela (capacitiva): um botão LIGA/DESLIGA e três botões de
-// modo. Toca no modo → seleciona e liga; toca em LIGA/DESLIGA → apaga/acende.
-//   VM     → pisca VERMELHO (flash triplo)
-//   AZ|VM  → pisca metade AZUL / metade VERMELHO (as metades alternam)
-//   BR     → acende BRANCO fixo
+// Interface na tela (capacitiva): botão LIGAR/DESLIGAR BARRA e 11 modos em
+// cartões, 4 por página (3 páginas). Toque no cartão → seleciona e liga.
+// Rolagem: deslizar sobre os cartões (cima/esquerda = próxima) ou tocar em
+// "<" / ">" na barra de status. Uma faixa fina sob o cartão ativo repete a
+// fita LED a LED (mesmo leds[], sempre em sincronia).
+//   p.1  VERMELHO (flash triplo) · AZUL|VERMELHO (metades) · BRANCO fixo ·
+//        VARREDURA (ponto vermelho vai e volta com rastro)
+//   p.2  GIROFLEX · BLOCOS AZ/VM (xadrez) · ESTROBO (branco duplo) · SETA (âmbar)
+//   p.3  CRUZADO (centro→pontas) · VARREDURA DUPLA (AZ×VM) · RESPIRACAO (azul)
 // A fita é a SEZO WS2812B (5 V, 144 LED/m). No teste, alimentada pelo
 // buck-boost XL6019 → só ~30 LEDs no brilho cheio (ver doc 09).
 //
@@ -26,11 +30,10 @@
 //     compile: arduino-cli compile --fqbn <FQBN> firmware/rotolight_s3
 //     upload : arduino-cli upload -p /dev/ttyACM0 --fqbn <FQBN> firmware/rotolight_s3
 //
-// >>> FALTA CONFIRMAR: display + touch (bloco CONFIG_TELA abaixo) <<<
-// O USB não revela o driver do display (ST7796 / ILI9488 / ...) nem o touch
-// (GT911 / FT5x06) nem a PINAGEM — isso é específico da placa. Informe o
-// modelo/foto, OU rode o sketch de varredura I2C para achar o endereço do
-// touch (GT911=0x5D/0x14, FT5x06/FT6236=0x38) e ir travando a configuração.
+// MÓDULO CONFIRMADO: LCDwiki ES3C40P (4,0" IPS, ST7796S 320x480 SPI,
+// touch FT6336U @0x38, codec ES8311 @0x18). Pinos da Tabela 2.1 do manual;
+// I2C confirmado com firmware/detecta_i2c. Livres no conector P3/P4:
+// IO2, IO3, IO14, IO21 (fita em IO14). Testado na bancada em 01/12/2026.
 // =====================================================================
 #define LGFX_USE_V1
 #include <LovyanGFX.hpp>
@@ -78,11 +81,19 @@ LGFX tela;
 const int LARG = 320, ALT = 480;  // tela em pé (rotation 0)
 
 // ---- Estado ---------------------------------------------------------
-enum Modo : uint8_t { VERMELHO = 0, METADE = 1, BRANCO = 2 };
+enum Modo : uint8_t {
+  VERMELHO = 0, METADE, BRANCO, VARREDURA,          // página 1
+  GIROFLEX, BLOCOS, ESTROBO, SETA,                  // página 2
+  CRUZADO, VARREDURA_DUPLA, RESPIRACAO,             // página 3
+  N_MODOS
+};
+const int POR_PAG = 4;
+const int N_PAG   = (N_MODOS + POR_PAG - 1) / POR_PAG;
 bool     ligado = false;          // começa apagado
 Modo     modo   = VERMELHO;       // modo selecionado
+int      pagina = 0;              // página de cartões visível
 uint32_t t0     = 0;
-int16_t  faixaChave = -1;         // última fase da faixa animada (-1 = redesenhar)
+int32_t  faixaChave = -1;         // assinatura da última faixa desenhada (-1 = redesenhar)
 const bool AZUL_NA_ESQUERDA = true;
 
 // ---- Paleta PCDF — TEMA ESCURO (padrão Registro Viatura, mais estiloso) ----
@@ -117,13 +128,23 @@ void vgrad(int x, int y, int w, int h, uint16_t c1, uint16_t c2) {
   }
 }
 
-// ---- Botões na tela [x, y, w, h] (áreas de toque; layout aprovado) ---
+// ---- Botões na tela [x, y, w, h] (áreas de toque) --------------------
 struct Botao { int x, y, w, h; const char* txt; };
 Botao bPower   = { 40, 404, 240, 48, "" };
-Botao bModo[3] = { {12,138,296,80,""}, {12,226,296,80,""}, {12,314,296,80,""} };
+// 4 vagas de cartão por página: 58 px de altura, passo 66 (vão de 8 px p/ a faixa)
+Botao bSlot[POR_PAG] = { {12,138,296,58,""}, {12,204,296,58,""}, {12,270,296,58,""}, {12,336,296,58,""} };
+Botao bPagAnt  = { 200, 82, 54, 48, "" };   // "<" na barra de status
+Botao bPagProx = { 254, 82, 54, 48, "" };   // ">" na barra de status
+const int AREA_Y0 = 138, AREA_Y1 = 398;     // região onde o deslize troca de página
 bool dentro(const Botao& b, int x, int y);  // protótipo explícito: evita que o Arduino o gere antes da struct
-const char* mTit[3] = { "VERMELHO", "AZUL | VERMELHO", "BRANCO" };
-const char* mSub[3] = { "pisca - flash triplo", "metades alternando", "aceso fixo" };
+const char* mTit[N_MODOS] = {
+  "VERMELHO", "AZUL | VERMELHO", "BRANCO", "VARREDURA",
+  "GIROFLEX", "BLOCOS AZ/VM", "ESTROBO", "SETA",
+  "CRUZADO", "VARREDURA DUPLA", "RESPIRACAO" };
+const char* mSub[N_MODOS] = {
+  "pisca - flash triplo", "metades alternando", "aceso fixo", "ponto vermelho vai e volta",
+  "facho vermelho girando", "xadrez azul/vermelho alternando", "flash branco duplo", "ambar correndo p/ a direita",
+  "do centro para as pontas", "azul e vermelho se cruzando", "azul acende e apaga suave" };
 
 // Silhueta de viatura (marca-d'água) com a barra Rotolight acesa no teto.
 // ox = esquerda do carro, oy = linha do chão. Cores bem sutis sobre o cabeçalho.
@@ -145,6 +166,55 @@ void viatura(int ox, int oy) {
   // barra Rotolight no teto (acesa: azul | vermelho)
   tela.fillRoundRect(ox+47, oy-35, 11, 4, 1, C_AZ);
   tela.fillRoundRect(ox+58, oy-35, 11, 4, 1, C_VM);
+}
+
+// Ícone de cada modo dentro do chip circular (raio 18)
+void iconeModo(int i, int cx, int cy) {
+  const uint16_t AMB = lgfx::color565(255, 140, 0);
+  switch (i) {
+    case VERMELHO: tela.fillCircle(cx, cy, 18, C_VM); break;
+    case METADE:   tela.fillArc(cx, cy, 0, 18, 90, 270, C_AZ); tela.fillArc(cx, cy, 0, 18, 270, 450, C_VM); break;
+    case BRANCO:   tela.fillCircle(cx, cy, 18, C_BR); break;
+    case VARREDURA: {
+      tela.fillCircle(cx, cy, 18, C_BG1);
+      const uint8_t niv[4] = { 50, 95, 160, 255 };
+      for (int k = 0; k < 4; k++) tela.fillCircle(cx - 11 + k * 7, cy, 2 + k / 2, lgfx::color565(niv[k], 0, 0));
+      break; }
+    case GIROFLEX:
+      tela.fillCircle(cx, cy, 18, lgfx::color565(110, 20, 20));
+      tela.fillArc(cx, cy, 0, 18, 300, 345, lgfx::color565(255, 120, 110));
+      tela.fillCircle(cx, cy, 4, C_VM); break;
+    case BLOCOS:
+      tela.fillCircle(cx, cy, 18, C_BG1);
+      for (int r = 0; r < 2; r++) for (int c = 0; c < 2; c++)
+        tela.fillRect(cx - 10 + c * 10, cy - 10 + r * 10, 9, 9, ((r + c) & 1) ? C_VM : C_AZ);
+      break;
+    case ESTROBO:
+      tela.fillCircle(cx, cy, 18, C_BG1);
+      tela.fillTriangle(cx + 3, cy - 13, cx - 7, cy + 2, cx + 1, cy + 2, C_BR);   // raio
+      tela.fillTriangle(cx - 1, cy - 2, cx + 7, cy - 2, cx - 3, cy + 13, C_BR);
+      break;
+    case SETA:
+      tela.fillCircle(cx, cy, 18, AMB);
+      tela.fillRect(cx - 10, cy - 3, 11, 6, C_BG1);
+      tela.fillTriangle(cx + 1, cy - 9, cx + 1, cy + 9, cx + 11, cy, C_BG1);
+      break;
+    case CRUZADO:
+      tela.fillCircle(cx, cy, 18, C_BG1);
+      tela.fillTriangle(cx - 3, cy - 7, cx - 3, cy + 7, cx - 13, cy, C_AZ);
+      tela.fillTriangle(cx + 3, cy - 7, cx + 3, cy + 7, cx + 13, cy, C_VM);
+      break;
+    case VARREDURA_DUPLA:
+      tela.fillCircle(cx, cy, 18, C_BG1);
+      tela.fillCircle(cx - 7, cy - 4, 4, C_AZ); tela.fillCircle(cx - 13, cy - 4, 2, lgfx::color565(20, 50, 110));
+      tela.fillCircle(cx + 7, cy + 4, 4, C_VM); tela.fillCircle(cx + 13, cy + 4, 2, lgfx::color565(110, 30, 25));
+      break;
+    case RESPIRACAO:
+      tela.fillCircle(cx, cy, 18, lgfx::color565(12, 30, 70));
+      tela.fillCircle(cx, cy, 12, lgfx::color565(30, 70, 150));
+      tela.fillCircle(cx, cy, 6, C_AZ);
+      break;
+  }
 }
 
 void desenhaUI() {
@@ -172,9 +242,18 @@ void desenhaUI() {
   tela.setTextSize(1); tela.setTextColor(C_SUB);
   if (ligado) tela.drawString((String("Modo: ") + mTit[modo]).c_str(), 34, 117);
   else        tela.drawString("Toque num modo para ligar", 34, 117);
-  // CARTÕES DE MODO
-  for (int i = 0; i < 3; i++) {
-    const Botao& b = bModo[i]; bool at = ligado && modo == (Modo)i;
+  // indicador de página  < 1/3 >   (toque nas setas ou deslize os cartões)
+  tela.drawFastVLine(200, 90, 32, C_BORD);
+  tela.setTextDatum(middle_center); tela.setTextSize(2);
+  tela.setTextColor(pagina > 0 ? C_ACC : C_GREY);          tela.drawString("<", 216, 106);
+  tela.setTextColor(pagina < N_PAG - 1 ? C_ACC : C_GREY);  tela.drawString(">", 292, 106);
+  tela.setTextColor(C_TXT); tela.setTextSize(1);
+  tela.drawString((String(pagina + 1) + "/" + String(N_PAG)).c_str(), 254, 106);
+  // CARTÕES DE MODO (os 4 da página atual)
+  for (int k = 0; k < POR_PAG; k++) {
+    int i = pagina * POR_PAG + k;
+    if (i >= N_MODOS) break;
+    const Botao& b = bSlot[k]; bool at = ligado && modo == (Modo)i;
     tela.fillRoundRect(b.x, b.y, b.w, b.h, 14, at ? C_CARDT : C_CARD);
     if (at) {                              // brilho dourado no ativo
       tela.drawRoundRect(b.x-1, b.y-1, b.w+2, b.h+2, 15, C_ACCD);
@@ -183,15 +262,14 @@ void desenhaUI() {
     } else {
       tela.drawRoundRect(b.x, b.y, b.w, b.h, 14, C_BORD);
     }
-    int cx = b.x + 34, cy = b.y + 40;
+    int cx = b.x + 34, cy = b.y + b.h / 2;
     tela.fillCircle(cx, cy, 21, at ? C_CARDT : C_CARD);   // halo do chip
-    if (i == 1) { tela.fillArc(cx, cy, 0, 18, 90, 270, C_AZ); tela.fillArc(cx, cy, 0, 18, 270, 450, C_VM); }
-    else        tela.fillCircle(cx, cy, 18, i == 0 ? C_VM : C_BR);
+    iconeModo(i, cx, cy);
     tela.drawCircle(cx, cy, 18, C_GCHIP);
     tela.setTextDatum(middle_left); tela.setTextColor(C_TXT); tela.setTextSize(2);
-    tela.drawString(mTit[i], b.x + 66, b.y + 30);
+    tela.drawString(mTit[i], b.x + 66, cy - 10);
     tela.setTextSize(1); tela.setTextColor(C_SUB);
-    tela.drawString(mSub[i], b.x + 66, b.y + 54);
+    tela.drawString(mSub[i], b.x + 66, cy + 13);
     if (at) { tela.fillCircle(b.x + b.w - 26, cy, 11, C_ACC);
               tela.setTextColor(C_H1); tela.setTextDatum(middle_center); tela.setTextSize(1);
               tela.drawString("OK", b.x + b.w - 26, cy); }
@@ -205,83 +283,166 @@ void desenhaUI() {
   // RODAPÉ
   tela.setTextSize(1); tela.setTextColor(C_GREY); tela.setTextDatum(middle_center);
   tela.drawString("Ferramenta interna - PCDF - 8a DP", 160, 468);
+  faixaChave = -1;                         // UI redesenhada: a faixa volta a ser pintada
 }
 
 bool dentro(const Botao& b, int x, int y) {
   return x >= b.x && x < b.x + b.w && y >= b.y && y < b.y + b.h;
 }
 
-// ---- Touch (com filtro: só na transição solto→tocado) ---------------
+// ---- Touch: toque = seleciona; deslize = troca de página ---------------
+// A decisão é tomada ao SOLTAR o dedo, comparando início e fim do gesto.
+const int DESLIZE_MIN = 45;       // px para contar como deslize
 bool tocadoAnt = false;
+int32_t tqX0, tqY0, tqX1, tqY1;
+void mudaPagina(int nova) {
+  nova = constrain(nova, 0, N_PAG - 1);
+  if (nova != pagina) { pagina = nova; desenhaUI(); }
+}
 void trataToque() {
   int32_t x, y;
   bool tocando = tela.getTouch(&x, &y);
-  if (tocando && !tocadoAnt) {                 // borda de toque
-    bool mudou = false;
-    if (dentro(bPower, x, y)) { ligado = !ligado; mudou = true; }
-    else for (int i = 0; i < 3; i++)
-      if (dentro(bModo[i], x, y)) { modo = (Modo)i; ligado = true; t0 = millis(); mudou = true; }
-    if (mudou) { desenhaUI(); faixaChave = -1; }   // UI redesenhada: a faixa volta a ser pintada
+  if (tocando) {
+    if (!tocadoAnt) { tqX0 = x; tqY0 = y; }
+    tqX1 = x; tqY1 = y;
+  } else if (tocadoAnt) {                      // acabou de soltar
+    int32_t dx = tqX1 - tqX0, dy = tqY1 - tqY0;
+    bool noCartoes = tqY0 >= AREA_Y0 && tqY0 < AREA_Y1;
+    if (noCartoes && abs(dy) >= DESLIZE_MIN && abs(dy) >= abs(dx)) {
+      mudaPagina(pagina + (dy < 0 ? 1 : -1));  // p/ cima = próxima
+    } else if (noCartoes && abs(dx) >= DESLIZE_MIN) {
+      mudaPagina(pagina + (dx < 0 ? 1 : -1));  // p/ esquerda = próxima
+    } else if (abs(dx) < DESLIZE_MIN && abs(dy) < DESLIZE_MIN) {   // toque simples
+      bool mudou = false;
+      if (dentro(bPower, tqX0, tqY0))        { ligado = !ligado; t0 = millis(); mudou = true; }
+      else if (dentro(bPagAnt, tqX0, tqY0))  mudaPagina(pagina - 1);
+      else if (dentro(bPagProx, tqX0, tqY0)) mudaPagina(pagina + 1);
+      else for (int k = 0; k < POR_PAG; k++) {
+        int i = pagina * POR_PAG + k;
+        if (i < N_MODOS && dentro(bSlot[k], tqX0, tqY0)) { modo = (Modo)i; ligado = true; t0 = millis(); mudou = true; }
+      }
+      if (mudou) desenhaUI();
+    }
   }
   tocadoAnt = tocando;
 }
 
-// ---- Padrões da fita (iguais aos do firmware do Nano/DevKit) ---------
+// ---- Padrões da fita ---------------------------------------------------
+// Cada modo preenche leds[] em função de t (ms desde a seleção). A faixa da
+// tela lê o mesmo leds[], então tela e fita ficam sempre em sincronia.
 bool flashTriplo(uint32_t t) { return (t < 300) && ((t % 100) < 50); }
 void pintaTudo(CRGB c) { fill_solid(leds, N_LEDS, c); }
 void pintaMetades(CRGB e, CRGB d) {
   uint16_t meio = N_LEDS / 2;
   fill_solid(leds, meio, e); fill_solid(leds + meio, N_LEDS - meio, d);
 }
-// Fase do padrão no instante t (ms desde a seleção do modo):
-//   bit0 = metade ESQUERDA acesa, bit1 = metade DIREITA acesa.
-// Fonte única para a fita E para a faixa animada da tela (ficam em sincronia).
-uint8_t fasePadrao(Modo m, uint32_t t) {
-  switch (m) {
-    case VERMELHO: return flashTriplo(t % 600) ? 3 : 0;
-    case METADE: {
-      uint32_t c = t % 1000; bool primeira = c < 500; bool on = flashTriplo(c % 500);
-      return on ? (primeira ? 1 : 2) : 0;
-    }
-    case BRANCO: return 3;
-  }
-  return 0;
+const CRGB AZ = CRGB(0, 0, 255), VM = CRGB(255, 0, 0), AMBAR = CRGB(255, 110, 0);
+
+// Varredura: brilho pelo tempo desde a última passagem do ponto (onda
+// triangular) — rastro independente da taxa de quadros.
+const uint16_t VR_PASSO  = 30;    // ms por LED  (30 LEDs -> ~0,9 s por travessia)
+const uint16_t VR_RASTRO = 200;   // ms até o rastro apagar (~7 LEDs atrás do ponto)
+uint8_t brilhoVarredura(uint16_t i, uint16_t n, uint32_t t) {
+  if (n < 2) return 255;
+  uint32_t P  = 2UL * (n - 1) * VR_PASSO;          // período ida+volta
+  int32_t  tt = t % P;
+  int32_t  ida = (int32_t)i * VR_PASSO, volta = (int32_t)(2 * (n - 1) - i) * VR_PASSO;
+  int32_t  cand[4] = { ida, volta, ida - (int32_t)P, volta - (int32_t)P };
+  int32_t  ult = INT32_MIN;
+  for (int k = 0; k < 4; k++) if (cand[k] <= tt && cand[k] > ult) ult = cand[k];
+  int32_t idade = tt - ult;
+  if (idade >= VR_RASTRO) return 0;
+  float v = 1.0f - (float)idade / VR_RASTRO;
+  return (uint8_t)(255 * v * v);                    // queda quadrática: cauda suave
 }
 
-void desenhaFita(uint8_t fase) {
-  if (!ligado) { pintaTudo(CRGB::Black); FastLED.show(); return; }
-  FastLED.setBrightness(255);
-  CRGB e, d;                                   // cor de cada metade quando acesa
-  switch (modo) {
-    case VERMELHO: e = d = CRGB(255,0,0); break;
-    case METADE:   e = AZUL_NA_ESQUERDA ? CRGB(0,0,255) : CRGB(255,0,0);
-                   d = AZUL_NA_ESQUERDA ? CRGB(255,0,0) : CRGB(0,0,255); break;
-    default:       e = d = CRGB(255,255,255); break;
+void calculaLeds(Modo m, uint32_t t) {
+  const uint16_t n = N_LEDS, meio = N_LEDS / 2;
+  CRGB esq = AZUL_NA_ESQUERDA ? AZ : VM, dir = AZUL_NA_ESQUERDA ? VM : AZ;
+  switch (m) {
+    case VERMELHO:
+      pintaTudo(flashTriplo(t % 600) ? VM : CRGB::Black); break;
+    case METADE: {
+      uint32_t c = t % 1000; bool primeira = c < 500; bool on = flashTriplo(c % 500);
+      pintaMetades(on && primeira ? esq : CRGB::Black, on && !primeira ? dir : CRGB::Black); break; }
+    case BRANCO:
+      pintaTudo(CRGB::White); break;
+    case VARREDURA:
+      for (uint16_t i = 0; i < n; i++) leds[i] = CRGB(brilhoVarredura(i, n, t), 0, 0);
+      break;
+    case GIROFLEX: {                 // lóbulo de luz que gira (espelho rotativo)
+      float fase = (t % 900) / 900.0f;                   // 1 volta a cada 0,9 s
+      for (uint16_t i = 0; i < n; i++) {
+        float d = fabsf((float)i / n - fase); if (d > 0.5f) d = 1.0f - d;
+        float v = d < 0.18f ? cosf(d / 0.18f * 1.5708f) : 0.0f;   // facho com borda suave
+        leds[i] = CRGB((uint8_t)(255 * v), 0, 0);
+      }
+      break; }
+    case BLOCOS: {                   // 6 blocos em xadrez, invertendo a cada 220 ms
+      uint32_t c = t % 440; bool inv = c >= 220; bool aceso = (c % 220) < 180;
+      for (uint16_t i = 0; i < n; i++) {
+        bool par = ((i * 6 / n) & 1) == 0;
+        leds[i] = !aceso ? CRGB::Black : ((par ^ inv) ? AZ : VM);
+      }
+      break; }
+    case ESTROBO: {                  // dois flashes brancos curtos a cada 0,8 s
+      uint32_t c = t % 800;
+      pintaTudo((c < 40 || (c >= 110 && c < 150)) ? CRGB::White : CRGB::Black); break; }
+    case SETA: {                     // âmbar enchendo da esquerda p/ direita
+      uint32_t c = t % 900;
+      uint16_t k = c < 600 ? (uint16_t)((c * (n + 1)) / 600) : (c < 750 ? n : 0);
+      for (uint16_t i = 0; i < n; i++) leds[i] = i < k ? AMBAR : CRGB::Black;
+      break; }
+    case CRUZADO: {                  // do centro p/ as pontas: azul à esq., vermelho à dir.
+      uint32_t c = t % 800;
+      uint16_t r = c < 500 ? (uint16_t)((c * (meio + 1)) / 500) : (c < 650 ? meio : 0);
+      for (uint16_t i = 0; i < n; i++) {
+        bool lado_esq = i < meio;
+        uint16_t dist = lado_esq ? (meio - 1 - i) : (i - meio);
+        leds[i] = dist < r ? (lado_esq ? esq : dir) : CRGB::Black;
+      }
+      break; }
+    case VARREDURA_DUPLA:            // vermelho vai, azul vem (espelhado)
+      for (uint16_t i = 0; i < n; i++)
+        leds[i] = CRGB(brilhoVarredura(i, n, t), 0, brilhoVarredura(n - 1 - i, n, t));
+      break;
+    case RESPIRACAO: {               // azul subindo e descendo em 3 s
+      float v = (1.0f - cosf((t % 3000) / 3000.0f * 6.2832f)) * 0.5f;
+      pintaTudo(CRGB(0, 0, (uint8_t)(255 * v * v))); break; }
+    default: pintaTudo(CRGB::Black); break;
   }
-  pintaMetades((fase & 1) ? e : CRGB::Black, (fase & 2) ? d : CRGB::Black);
+}
+
+void desenhaFita() {
+  if (!ligado) pintaTudo(CRGB::Black);
+  else         calculaLeds(modo, millis() - t0);
+  FastLED.setBrightness(255);
   FastLED.show();
 }
 
 // ---- Faixa animada: filete fino logo abaixo do cartão ativo -----------
-// Fica no vão de 8 px entre os cartões e repete a fase da fita.
+// Repete leds[] em 30 segmentos; só redesenha quando algo muda (≤ ~50 q/s).
 const int FX_H = 4, FX_MARG = 18;              // altura e recuo lateral (px)
-const uint16_t C_TRILHO = lgfx::color565(32, 50, 74);   // fase apagada (trilho)
+const uint8_t TRI_R = 32, TRI_G = 50, TRI_B = 74;   // cor do trilho (LED apagado)
 
-void desenhaFaixa(uint8_t fase) {
+void desenhaFaixa() {
   if (!ligado) return;                         // UI desligada: desenhaUI já limpou
-  int16_t chave = modo * 4 + fase;
-  if (chave == faixaChave) return;             // só redesenha quando a fase muda
-  faixaChave = chave;
-  const Botao& b = bModo[modo];
-  int x = b.x + FX_MARG, y = b.y + b.h + 2, w = b.w - 2 * FX_MARG, meio = w / 2;
-  uint16_t ce, cd;
-  switch (modo) {
-    case VERMELHO: ce = cd = C_VM; break;
-    case METADE:   ce = AZUL_NA_ESQUERDA ? C_AZ : C_VM; cd = AZUL_NA_ESQUERDA ? C_VM : C_AZ; break;
-    default:       ce = cd = C_BR; break;
+  int k = (int)modo - pagina * POR_PAG;
+  if (k < 0 || k >= POR_PAG) return;           // modo ativo não está nesta página
+  static uint32_t ultQuadro = 0;
+  if (faixaChave != -1 && millis() - ultQuadro < 20) return;
+  int32_t ass = modo;                          // assinatura simples do conteúdo
+  for (uint16_t i = 0; i < N_LEDS; i++) ass = ass * 31 + leds[i].r * 7 + leds[i].g * 3 + leds[i].b;
+  if (ass == faixaChave) return;
+  faixaChave = ass; ultQuadro = millis();
+  const Botao& b = bSlot[k];
+  int x = b.x + FX_MARG, y = b.y + b.h + 2, w = b.w - 2 * FX_MARG;
+  for (uint16_t i = 0; i < N_LEDS; i++) {
+    int x0 = x + (w * i) / N_LEDS, x1 = x + (w * (i + 1)) / N_LEDS;
+    const CRGB& c = leds[i];                   // LED somado ao trilho (satura em 255)
+    tela.fillRect(x0, y, x1 - x0, FX_H,
+      lgfx::color565(min(255, TRI_R + c.r), min(255, TRI_G + c.g), min(255, TRI_B + c.b)));
   }
-  tela.fillRoundRect(x,        y, meio,     FX_H, 2, (fase & 1) ? ce : C_TRILHO);
-  tela.fillRoundRect(x + meio, y, w - meio, FX_H, 2, (fase & 2) ? cd : C_TRILHO);
 }
 
 // ---- Principal ------------------------------------------------------
@@ -295,7 +456,6 @@ void setup() {
 
 void loop() {
   trataToque();
-  uint8_t fase = fasePadrao(modo, millis() - t0);
-  desenhaFita(fase);
-  desenhaFaixa(fase);
+  desenhaFita();
+  desenhaFaixa();
 }

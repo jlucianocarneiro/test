@@ -6,6 +6,18 @@ Formato (mantido daqui pra frente): `Adicionado · Alterado · Corrigido · Remo
 
 ---
 
+## [Não lançado] — controladora de teste ESP32-S3 com tela touch 4,0"
+
+**Controladora S3** (`firmware/rotolight_s3`, ver `docs/10_handoff_sessao_local_s3.md`):
+- **Adicionado:** placa identificada como **LCDwiki ES3C40P** (ESP32-S3R8, ST7796S 320×480 SPI, touch FT6336U, codec ES8311). Pinagem da Tabela 2.1 do manual; I²C confirmado com `firmware/detecta_i2c` (FT6336U @0x38 e ES8311 @0x18 em SDA16/SCL15).
+- **Alterado:** `CONFIG_TELA` — DC=IO46, reset do painel = CHIP_PU (`pin_rst=-1`), backlight IO45 ativo alto, touch `Touch_FT5x06` @0x38 (INT 17, RST 18).
+- **Alterado:** fita (`PINO_DADOS`) de **IO1 → IO14**. IO1 é o `Audio_EN` da placa; IO14 é livre no conector P3/P4.
+- **Corrigido:** build quebrava com `'Botao' does not name a type` (protótipo gerado pelo Arduino antes da struct) — protótipo explícito de `dentro()`.
+- **Adicionado:** **faixa animada** de 4 px sob o cartão ativo, espelhando a fita LED a LED.
+- **Adicionado:** **11 modos** em 3 páginas de 4 cartões, com rolagem por deslize ou setas `<` `>`: Vermelho, Azul|Vermelho, Branco, **Varredura** (ponto vermelho vai e volta com rastro, estilo "Supermáquina"), **Giroflex**, **Blocos AZ/VM**, **Estrobo**, **Seta** (âmbar), **Cruzado**, **Varredura dupla**, **Respiração**.
+- **Alterado:** padrões centralizados em `calculaLeds()`; toque decidido ao soltar o dedo (distingue toque de deslize).
+- **Teste de bancada (01/12/2026):** tela, cores, touch, faixa animada e fita (30 LEDs no IO14) confirmados com 3 modos; Varredura e os 11 modos com páginas **gravados, aguardando confirmação visual**.
+
 ## [v0.8] — barra encostada no vidro + controladora ESP32  (atual)
 
 **Barra** (aprovada pela banca técnica — ver `docs/07_barra_v08.md`):
