@@ -10,9 +10,45 @@ Então o trabalho de **compilar, gravar e testar** é feito por uma sessão
 - USB **nativo Serial/JTAG** (`303a:1001`) · Porta **`/dev/ttyACM0`** · MAC `1c:29:04:52:3f:28`
 - **FQBN:** `esp32:esp32:esp32s3:USBMode=hwcdc,CDCOnBoot=cdc,PSRAM=opi,FlashMode=qio,FlashSize=16M`
 
-## Ainda falta (não sai pelo USB)
-Driver do **display** (ST7796 / ILI9488 / ...), controlador de **touch**
-(GT911 / FT5x06) e a **pinagem**. Descobrir rodando `firmware/detecta_i2c`.
+## Resultado da sessão local (01/12/2026)
+
+**Módulo identificado: LCDwiki ES3C40P** (4,0" IPS, ST7796S 320×480 SPI 4 fios,
+touch FT6336U, codec de áudio ES8311). Manual: lcdwiki.com/res/ES3C40P/.
+O `detecta_i2c` achou `SDA=16 SCL=15 : 0x18 (ES8311) 0x38 (FT6336U)` — confere
+com a Tabela 2.1 do manual, de onde saiu o restante da pinagem:
+
+| Função | GPIO | Observação |
+|---|---|---|
+| TFT_CS / RS(DC) / SCK / MOSI / MISO | 10 / 46 / 12 / 11 / 13 | SPI2 |
+| TFT_RST | CHIP_PU | reset do próprio ESP32 → `pin_rst = -1` |
+| TFT_BL | 45 | nível alto acende |
+| TP_SDA / TP_SCL / TP_INT / TP_RST | 16 / 15 / 17 / 18 | FT6336U @0x38 → `Touch_FT5x06` |
+| Audio_EN · I2S MCK/SCK/DO/LRC/DI | 1 · 4/5/6/7/8 | **IO1 não serve p/ a fita** |
+| SD (SDIO) CLK/CMD/D0..D3 | 38/40/39/41/48/47 | |
+| LED RGB · BAT_ADC · BOOT | 42 · 9 · 0 | |
+| **Livres (conector P3/P4)** | **2, 3, 14, 21** | fita no **IO14** (IO3 é strapping) |
+
+Configuração da tela usada: `Panel_ST7796`, `invert = true`, `rgb_order = false`,
+40 MHz, rotação 0 — **cores e touch conferidos na bancada**, sem ajuste extra.
+
+Estado do firmware `rotolight_s3`:
+- 11 modos em 3 páginas, faixa animada e comando de voz: **testados na bancada**.
+
+## Comando de voz (ESP-SR, offline, inglês) — funcionando
+"Hi ESP" → luz azul (barra inferior da tela + LED IO42) → "Turn lights on" liga em
+AZUL|VERMELHO / "Turn lights off" desliga. FQBN com `PartitionScheme=esp_sr_16`
+e `srmodels.bin` gerado à mão — passo a passo em `firmware/voz_esp_sr/LEIAME.md`.
+Microfone: ES8311 configurado por I²C **antes** de `tela.init()` (o barramento
+fica com o touch depois); dados do mic no **IO6**, I²S estéreo, formato `"MN"`.
+
+## Notas do ambiente (máquina Zorin)
+- `arduino-cli` 1.6.0 em `~/.local/bin`; core `esp32:esp32` 4.0.0; libs
+  FastLED 3.10.10 e LovyanGFX 1.3.1. Usuário já está no grupo `dialout`.
+- **Serial do S3 (USB nativo):** `cat`/`arduino-cli monitor` sem DTR não mostram
+  nada. Ler com pyserial ligando DTR (`s.dtr = True`).
+- O FQBN acima usa a partição padrão (**app de 1,3 MB**); o firmware ocupa ~36 %.
+  Se crescer, acrescentar `PartitionScheme=...` com app maior (há 16 MB de flash).
+- GitHub: `gh` autenticado (keyring) como jlucianocarneiro; push por HTTPS.
 
 ## Passos para abrir a sessão local
 ```bash

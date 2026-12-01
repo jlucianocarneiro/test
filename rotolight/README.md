@@ -6,6 +6,8 @@ Desenho **orgânico**: a frente de cada meia-barra acompanha a curvatura do para
 
 Status: **v0.8 em andamento (barra para aprovação).** Barra única ao longo do topo do para-brisa, com a fita **SEZO WS2812B** (5 V, 144 LED/m, IP65, 1 m) numa **câmara fechada encostada no vidro**: aba curta em cima, aba longa embaixo (acompanham a inclinação do para-brisa, `ang_vidro`), barra chata de alumínio 3/4" × 1/8" atrás e duas tampas de ponta. Corte de 23,25 × 52,3 mm (vidro a 30°). Veja `docs/07_barra_v08.md`. A **controladora** (caixa mínima com 3 botões) está parada até a aprovação da barra; o **suporte** vem depois. O limite da mesa da impressora foi deixado de lado nesta etapa. **Os docs 01–05 ainda descrevem a v0.6.**
 
+**Controladora de teste com tela (dez/2026):** em paralelo, uma controladora em **ESP32-S3 com tela touch de 4,0"** (placa LCDwiki **ES3C40P**) já roda na bancada com 30 LEDs: interface escura PCDF, **11 modos** em páginas de 4 cartões, faixa animada sob o modo ativo e **comando de voz offline** ("Hi ESP" → "Turn lights on/off", liga em AZUL|VERMELHO, com luz de escuta azul estilo Alexa). Firmware em `firmware/rotolight_s3`, pinagem e passo a passo em `docs/10_handoff_sessao_local_s3.md`; modelos de voz em `firmware/voz_esp_sr/LEIAME.md`.
+
 ![Controladora](cad/controladora.png)
 
 ## Visão geral
@@ -40,13 +42,22 @@ rotolight/
 │   ├── 02_bom.md                  ← lista de materiais com faixas de custo
 │   ├── 03_esquema_eletrico.md     ← esquema, mapa de canais, layout dos LEDs
 │   ├── 04_instrucoes_montagem.md  ← impressão, montagem, instalação, testes
-│   └── 05_lista_compras_eletronica.md ← eletrônicos com links da Shopee/AliExpress
+│   ├── 05_lista_compras_eletronica.md ← eletrônicos com links da Shopee/AliExpress
+│   ├── 06_barra_v07.md · 07_barra_v08.md ← barra única com fita WS2812B
+│   ├── 08_handoff_prompt.md · 09_controladora_v08.md ← controladora ESP32 + XL6019
+│   └── 10_handoff_sessao_local_s3.md ← placa S3 (ES3C40P): pinos, gravação, teste
 ├── cad/
 │   ├── rotolight.scad             ← modelo paramétrico (todas as peças)
 │   ├── exportar.sh                ← gera STL + 3MF e confere se cabe na A1
 │   ├── exportados/*.3mf           ← peças prontas para o Bambu Studio
 │   └── *.png                      ← vistas renderizadas
-└── firmware/rotolight/rotolight.ino ← Arduino Nano: 8 padrões, 6 combinações de cor
+└── firmware/
+    ├── rotolight/rotolight.ino     ← ESP32 DevKit + 3 botões (antes: Arduino Nano)
+    ├── rotolight_s3/rotolight_s3.ino ← ESP32-S3 ES3C40P com tela touch: 11 modos + voz
+    ├── voz_esp_sr/                 ← empacotador do srmodels.bin (ESP-SR) + passo a passo
+    ├── grava_voz/                  ← teste do microfone ES8311 + coleta_voz.py
+    ├── voz_kws/                    ← experimento descartado (detector próprio em PT)
+    └── detecta_i2c/detecta_i2c.ino ← varredura I²C (acha touch/codec e SDA/SCL)
 ```
 
 ## Gerar as peças
