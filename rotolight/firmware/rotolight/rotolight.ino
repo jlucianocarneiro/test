@@ -2,7 +2,7 @@
 // Rotolight LED v0.8 — controladora (ESP32 DevKit)
 //
 // Placa escolhida: ESP32 DevKit (já em estoque). Roda a fita RGB
-// endereçável SEZO WS2812B (5 V, 144 LED/m, IP65), uma só fileira.
+// endereçável BTF-Lighting WS2812B (5 V, 144 LED/m, 1 m, IP65), uma só fileira.
 //
 // PROTÓTIPO DE TESTE (só com o que há em estoque): a fita é alimentada pelo
 // módulo buck-boost XL6019 (também em estoque), não por um buck de 10 A. O

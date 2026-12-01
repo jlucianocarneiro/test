@@ -6,7 +6,7 @@
 //   VM     → pisca VERMELHO (flash triplo)
 //   AZ|VM  → pisca metade AZUL / metade VERMELHO (as metades alternam)
 //   BR     → acende BRANCO fixo
-// A fita é a SEZO WS2812B (5 V, 144 LED/m). No teste, alimentada pelo
+// A fita é a BTF-Lighting WS2812B (5 V, 144 LED/m, 1 m, IP65 - comprada). No teste, alimentada pelo
 // buck-boost XL6019 → só ~30 LEDs no brilho cheio (ver doc 09).
 //
 // Bibliotecas (Arduino IDE → Gerenciar bibliotecas):

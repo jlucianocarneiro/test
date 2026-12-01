@@ -61,7 +61,7 @@ p_aba = 1.6;          // espessura da aba de baixo
 p_ponta = 2.6;        // espessura das pontas que encostam no vidro (recebem o EVA)
 avanco_sup = 7;       // quanto a aba de cima passa à frente do alumínio
 
-/* [Fita SEZO WS2812B IP65, 1 m] */
+/* [Fita BTF-Lighting WS2812B 144 LED/m IP65, 1 m] */
 w_fita = 12;          // largura com o silicone (MEDIR a fita comprada)
 e_fita = 3;           // espessura com o silicone (MEDIR)
 L_fita = 1000;        // 1 rolo = 1 m = 144 LEDs

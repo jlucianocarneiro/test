@@ -2,6 +2,12 @@
 
 Adaptada para usar **só o que já há no estoque de eletrônica** (catálogo de 27/11/2026). Substitui a controladora da v0.6 (Arduino Nano + OPMSC12).
 
+## Fita adquirida (confirma o dimensionamento)
+- **BTF-Lighting WS2812B** RGB, 5050 SMD, endereçável — **DC 5 V**, **144 pixels/m**, **1 m (144 LEDs)**, **IP65** (silicone).
+- Pedido Amazon nº 701-7768883-4973054 (30/11/2026), chegada prevista **15/12/2026**, R$ 133,87.
+- Bate 100% com o projeto (144 LED/m, 5 V, WS2812B). **Medir a largura real ao chegar** (modelo usa `w_fita = 12 mm`); se divergir, ajustar a câmara da barra.
+- Observação de corrente: 144 LEDs no branco cheio ≈ **8,6 A @ 5 V** → o XL6019 só alimenta o teste (~30 LEDs). Barra inteira exige o buck dedicado 5–10 A.
+
 ## Peças usadas (todas em estoque)
 
 | Peça | Papel | Estoque |
