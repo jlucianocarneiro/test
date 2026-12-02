@@ -1,0 +1,4 @@
+
+# Voz: pesos treinados com a voz do usuário e cache do Python (não versionar)
+firmware/voz_kws/modelo_kws.h
+__pycache__/
