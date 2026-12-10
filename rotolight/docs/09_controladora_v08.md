@@ -47,6 +47,7 @@ Temos uma **fonte de bancada** com saídas fixas **3,3 / 5 / 12 V** e uma **ajus
 - ⚠️ Com o ESP32 no USB, **não** ligar o +5 V da fonte no **5V/VIN** (duas fontes). Compartilham só o GND.
 - **GPIO14** ──[220/330 Ω]── **DIN** · **1000 µF** entre 5 V e GND na entrada da fita.
 - **Quantos LEDs:** branco cheio ≈ 60 mA/LED → 3 A ≈ 45 LEDs · 5 A ≈ 80 · ~9–10 A = 144 (fita inteira). Depende da corrente da saída usada; subir `N_LEDS` em degraus e checar temperatura. `FastLED.setMaxPowerInVoltsAndMilliamps` mantém o teto.
+- **Montagem em mini protoboard** (`cad/montagem_protoboard_teste.svg`): trilhos +5 V/GND recebem a fonte; capacitor 1000 µF entre os trilhos; resistor 220/330 Ω da coluna do DADOS (do ESP32) para a coluna do DIN (da fita); GND do ESP32 e da fita nos trilhos (massa comum). ESP32 no USB.
 
 ## Alimentação alternativa (sem bancada): 2× XL6019 em OR (diodos na saída)
 

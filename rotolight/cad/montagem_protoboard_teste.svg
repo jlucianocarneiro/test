@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1060" height="640" viewBox="0 0 1060 640" font-family="Arial">
+<rect width="1060" height="640" fill="#fff"/>
+<text x="530" y="30" font-size="20" text-anchor="middle" font-weight="bold">Rotolight — montagem do teste em mini protoboard</text>
+<text x="530" y="52" font-size="13" text-anchor="middle" fill="#555">trilho vermelho = +5 V · trilho azul = GND (comum) · verde = dados · ESP32-S3 alimentado pelo USB</text>
+<defs>
+  <marker id="a" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#333"/></marker>
+</defs>
+
+<!-- PROTOBOARD -->
+<rect x="150" y="150" width="700" height="250" rx="10" fill="#f7f5e8" stroke="#bbb"/>
+<!-- trilho +5V -->
+<line x1="175" y1="178" x2="825" y2="178" stroke="#e00" stroke-width="2"/>
+<text x="162" y="182" font-size="12" fill="#e00" font-weight="bold" text-anchor="end">+</text>
+<g fill="#fff" stroke="#d00"><circle cx="200" cy="190" r="3"/><circle cx="260" cy="190" r="3"/><circle cx="320" cy="190" r="3"/><circle cx="380" cy="190" r="3"/><circle cx="440" cy="190" r="3"/><circle cx="500" cy="190" r="3"/><circle cx="560" cy="190" r="3"/><circle cx="620" cy="190" r="3"/><circle cx="680" cy="190" r="3"/><circle cx="740" cy="190" r="3"/><circle cx="800" cy="190" r="3"/></g>
+<text x="835" y="194" font-size="11" fill="#e00">5 V</text>
+<!-- trilho GND -->
+<line x1="175" y1="214" x2="825" y2="214" stroke="#06c" stroke-width="2"/>
+<text x="162" y="218" font-size="12" fill="#06c" font-weight="bold" text-anchor="end">–</text>
+<g fill="#fff" stroke="#06c"><circle cx="200" cy="226" r="3"/><circle cx="260" cy="226" r="3"/><circle cx="320" cy="226" r="3"/><circle cx="380" cy="226" r="3"/><circle cx="440" cy="226" r="3"/><circle cx="500" cy="226" r="3"/><circle cx="560" cy="226" r="3"/><circle cx="620" cy="226" r="3"/><circle cx="680" cy="226" r="3"/><circle cx="740" cy="226" r="3"/><circle cx="800" cy="226" r="3"/></g>
+<text x="835" y="230" font-size="11" fill="#06c">GND</text>
+<!-- ravina + colunas de terminais -->
+<rect x="175" y="300" width="650" height="10" fill="#ececdc"/>
+<g fill="#eee" stroke="#ccc">
+  <circle cx="430" cy="270" r="3"/><circle cx="430" cy="285" r="3"/>
+  <circle cx="540" cy="270" r="3"/><circle cx="540" cy="285" r="3"/>
+  <circle cx="320" cy="270" r="3"/><circle cx="320" cy="285" r="3"/>
+</g>
+<text x="430" y="340" font-size="10" fill="#555" text-anchor="middle">coluna A</text>
+<text x="540" y="340" font-size="10" fill="#555" text-anchor="middle">coluna B</text>
+
+<!-- CAPACITOR 1000uF (coluna ~320): + no 5V, - no GND -->
+<ellipse cx="320" cy="258" rx="14" ry="16" fill="#1b3a5c"/><text x="320" y="262" font-size="8" fill="#fff" text-anchor="middle">1000µF</text>
+<line x1="320" y1="242" x2="320" y2="190" stroke="#e00" stroke-width="2.5"/>
+<text x="332" y="235" font-size="10" fill="#e00">+</text>
+<line x1="314" y1="274" x2="314" y2="226" stroke="#06c" stroke-width="2.5"/>
+<rect x="305" y="250" width="6" height="16" fill="#333"/><text x="296" y="262" font-size="9" fill="#333" text-anchor="end">–</text>
+
+<!-- RESISTOR 330 entre coluna A (data in) e coluna B (data out) -->
+<line x1="430" y1="270" x2="455" y2="262" stroke="#0a0" stroke-width="2.5"/>
+<rect x="455" y="253" width="54" height="18" fill="#fff" stroke="#0a0"/><text x="482" y="266" font-size="10" text-anchor="middle">220/330 Ω</text>
+<line x1="509" y1="262" x2="540" y2="270" stroke="#0a0" stroke-width="2.5"/>
+<text x="482" y="245" font-size="10" fill="#0a0" text-anchor="middle">resistor de dados</text>
+
+<!-- FONTE DE BANCADA -->
+<rect x="24" y="150" width="104" height="110" rx="6" fill="#eef3f8" stroke="#2a6f97"/>
+<text x="76" y="172" font-size="12" text-anchor="middle" font-weight="bold">Fonte 5 V</text>
+<text x="76" y="188" font-size="9" text-anchor="middle" fill="#c0392b">ajustável</text>
+<text x="76" y="200" font-size="9" text-anchor="middle" fill="#c0392b">limite de corrente</text>
+<circle cx="128" cy="220" r="4" fill="#e00"/><circle cx="128" cy="244" r="4" fill="#111"/>
+<line x1="128" y1="220" x2="200" y2="190" stroke="#e00" stroke-width="2.5" marker-end="url(#a)"/>
+<line x1="128" y1="244" x2="200" y2="226" stroke="#111" stroke-width="2.5" marker-end="url(#a)"/>
+
+<!-- ESP32-S3 -->
+<rect x="150" y="450" width="300" height="150" rx="8" fill="#f4f4f4" stroke="#333"/>
+<text x="300" y="476" font-size="14" text-anchor="middle" font-weight="bold">ESP32-S3 (tela 4,0")</text>
+<text x="300" y="494" font-size="11" text-anchor="middle" fill="#555">energia + gravação pelo USB</text>
+<text x="300" y="512" font-size="10" text-anchor="middle" fill="#c0392b">NÃO levar 5 V da protoboard ao 5V/VIN</text>
+<circle cx="250" cy="450" r="4" fill="#0a0"/><text x="232" y="446" font-size="10" text-anchor="end" font-weight="bold">DADOS</text>
+<circle cx="340" cy="450" r="4" fill="#111"/><text x="352" y="446" font-size="10">GND</text>
+<text x="300" y="560" font-size="10" fill="#555" text-anchor="middle">DADOS = GPIO14 (atual) — ou GPIO43/TXD</text>
+<text x="300" y="574" font-size="10" fill="#555" text-anchor="middle">(se usar o conector UART; firmware deve bater)</text>
+<!-- dados -> coluna A -->
+<line x1="250" y1="450" x2="430" y2="285" stroke="#0a0" stroke-width="2.5" marker-end="url(#a)"/>
+<!-- gnd -> trilho GND -->
+<line x1="340" y1="450" x2="380" y2="226" stroke="#111" stroke-width="2.5" marker-end="url(#a)"/>
+
+<!-- FITA -->
+<rect x="880" y="250" width="160" height="150" rx="8" fill="#fff7d6" stroke="#333"/>
+<text x="960" y="276" font-size="13" text-anchor="middle" font-weight="bold">Fita WS2812B</text>
+<text x="960" y="293" font-size="10" text-anchor="middle" fill="#555">BTF-Lighting 5 V</text>
+<rect x="906" y="312" width="18" height="18" rx="3" fill="#e00"/><rect x="934" y="312" width="18" height="18" rx="3" fill="#0b0"/><rect x="962" y="312" width="18" height="18" rx="3" fill="#00e"/>
+<text x="960" y="360" font-size="10" text-anchor="middle" fill="#555">ponta: 5V · DIN · GND</text>
+<circle cx="895" cy="250" r="4" fill="#e00"/><text x="887" y="246" font-size="9" text-anchor="end">5V</text>
+<circle cx="960" cy="250" r="4" fill="#0a0"/><text x="960" y="242" font-size="9" text-anchor="middle">DIN</text>
+<circle cx="1025" cy="250" r="4" fill="#111"/><text x="1033" y="246" font-size="9">GND</text>
+<!-- fita 5V -> trilho 5V -->
+<line x1="895" y1="250" x2="800" y2="190" stroke="#e00" stroke-width="2.5" marker-end="url(#a)"/>
+<!-- fita DIN -> coluna B -->
+<line x1="960" y1="250" x2="540" y2="270" stroke="#0a0" stroke-width="2.5" marker-end="url(#a)"/>
+<!-- fita GND -> trilho GND -->
+<line x1="1025" y1="250" x2="740" y2="226" stroke="#111" stroke-width="2.5" marker-end="url(#a)"/>
+
+<!-- NOTAS -->
+<rect x="470" y="430" width="570" height="180" rx="6" fill="#f7f9fb" stroke="#ccd"/>
+<text x="486" y="454" font-size="13" font-weight="bold" fill="#2a6f97">Montagem passo a passo</text>
+<text x="486" y="476" font-size="12" fill="#333">1. Fonte: +5 V no trilho vermelho, GND no trilho azul (use a saída AJUSTÁVEL, 5,0 V, limite ~1–2 A).</text>
+<text x="486" y="495" font-size="12" fill="#333">2. Capacitor 1000 µF entre os trilhos (perna listrada = GND). Perto de onde a fita entra.</text>
+<text x="486" y="514" font-size="12" fill="#333">3. Resistor 220/330 Ω: coluna A → coluna B. A coluna A recebe o DADOS do ESP32;</text>
+<text x="500" y="531" font-size="12" fill="#333">a coluna B vai para o DIN da fita.</text>
+<text x="486" y="550" font-size="12" fill="#333">4. GND do ESP32 e GND da fita no trilho azul (massa comum). 5 V da fita no trilho vermelho.</text>
+<text x="486" y="569" font-size="12" fill="#333">5. ESP32 no USB (energia/gravação). Suba N_LEDS em degraus, de olho na temperatura.</text>
+<text x="486" y="592" font-size="11" fill="#c0392b">A fonte alimenta só a FITA (pelos trilhos). Não ligue o 5 V dos trilhos no pino 5V/VIN do ESP32.</text>
+</svg>
