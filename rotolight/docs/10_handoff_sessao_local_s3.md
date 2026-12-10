@@ -26,7 +26,10 @@ com a Tabela 2.1 do manual, de onde saiu o restante da pinagem:
 | Audio_EN · I2S MCK/SCK/DO/LRC/DI | 1 · 4/5/6/7/8 | **IO1 não serve p/ a fita** |
 | SD (SDIO) CLK/CMD/D0..D3 | 38/40/39/41/48/47 | |
 | LED RGB · BAT_ADC · BOOT | 42 · 9 · 0 | |
-| **Livres (conector P3/P4)** | **2, 3, 14, 21** | fita no **IO14** (IO3 é strapping) |
+| **Livres (conector P3/P4)** | **2, 3, 14, 21** | IO3 é strapping |
+| **Conector UART** (RXD/TXD/GND/5V) | RXD=**44** · TXD=43 | **fita no IO44** (RXD) — único conector que o usuário tem; RXD evita o log de boot que o TXD(43) manda. GND e massa comum saem deste conector. |
+
+> **Atualização (10/12):** `PINO_DADOS` mudou de **14 → 44** porque só há o conector UART disponível. **Regravar o firmware** com o novo pino. Fita a 5 V da fonte de bancada; ESP32 pelo USB; GND comum (ver `cad/montagem_protoboard_teste.svg`).
 
 Configuração da tela usada: `Panel_ST7796`, `invert = true`, `rgb_order = false`,
 40 MHz, rotação 0 — **cores e touch conferidos na bancada**, sem ajuste extra.

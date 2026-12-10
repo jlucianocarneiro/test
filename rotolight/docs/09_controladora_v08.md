@@ -45,7 +45,7 @@ Temos uma **fonte de bancada** com saídas fixas **3,3 / 5 / 12 V** e uma **ajus
 - **Fita:** 5 V **da fonte**. 1º teste na **saída ajustável em 5,0 V** com **limite de corrente** (~1–2 A) para subir em rampa; para a fita inteira, a **saída fixa de 5 V** (se entregar ~9–10 A).
 - **Massa comum:** V− da fonte ↔ GND do ESP32 ↔ GND da fita. A fonte alimenta **só a fita**.
 - ⚠️ Com o ESP32 no USB, **não** ligar o +5 V da fonte no **5V/VIN** (duas fontes). Compartilham só o GND.
-- **GPIO14** ──[220/330 Ω]── **DIN** · **1000 µF** entre 5 V e GND na entrada da fita.
+- **GPIO44** (RXD do conector UART) ──[220/330 Ω]── **DIN** · **1000 µF** entre 5 V e GND na entrada da fita.
 - **Quantos LEDs:** branco cheio ≈ 60 mA/LED → 3 A ≈ 45 LEDs · 5 A ≈ 80 · ~9–10 A = 144 (fita inteira). Depende da corrente da saída usada; subir `N_LEDS` em degraus e checar temperatura. `FastLED.setMaxPowerInVoltsAndMilliamps` mantém o teto.
 - **Montagem em mini protoboard** (`cad/montagem_protoboard_teste.svg`): trilhos +5 V/GND recebem a fonte; capacitor 1000 µF entre os trilhos; resistor 220/330 Ω da coluna do DADOS (do ESP32) para a coluna do DIN (da fita); GND do ESP32 e da fita nos trilhos (massa comum). ESP32 no USB.
 
@@ -56,7 +56,7 @@ Para acender mais LEDs no teste sem comprar o buck dedicado, usam-se **dois XL60
 - **Diodos:** Schottky de **≥ 3 A**, Vf baixo — **1N5822**, **SR340** ou **SS34**.
 - **Ajuste:** com o diodo caindo ~0,4 V, regule **cada buck isolado para ≈ 5,4 V**; depois junte no trilho e **meça ~5,0 V sob carga** (a WS2812B aceita 4,5–5,5 V).
 - **Procedimento seguro:** suba o nº de LEDs aos poucos no **branco cheio** e **cheque a temperatura** dos dois bucks e dos diodos. Pare quando esquentarem.
-- **GND comum** entre fonte, os dois bucks, o ESP32-S3 e a fita. Dado da fita no **GPIO14** ──[330 Ω]── DIN; `1000 µF` na entrada da fita.
+- **GND comum** entre fonte, os dois bucks, o ESP32-S3 e a fita. Dado da fita no **GPIO44** ──[330 Ω]── DIN; `1000 µF` na entrada da fita.
 - **Expectativa:** com 2× ~2 A em OR, dá para testar bem mais que 30 LEDs (confirmar por temperatura). **Não serve** para a barra inteira (144 LEDs ≈ 8,6 A) — aí é o buck dedicado 5–10 A.
 
 ## Lista de compras — só o que falta

@@ -55,7 +55,10 @@
 #endif
 
 // ---- Fita -----------------------------------------------------------
-#define PINO_DADOS   14           // IO14: livre no conector de expansão (P3/P4) da ES3C40P. NÃO usar IO1 (Audio_EN)
+#define PINO_DADOS   44           // IO44 = U0RXD, pino RXD do CONECTOR UART (RXD/TXD/GND/5V) — o unico
+                                  // conector disponivel. Usa-se RXD (nao TXD/IO43) porque o ROM imprime
+                                  // o log de boot no TXD, o que sujaria a linha de dados a cada reset.
+                                  // GND vem do mesmo conector (massa comum). (Alt.: IO14 no header P3/P4.)
 #define ORDEM_CORES  GRB
 const uint16_t N_LEDS   = 30;     // TESTE (limite do XL6019). Barra inteira = 144 com buck dedicado
 const uint16_t LIMITE_mA = 1800;  // teto de corrente compatível com o XL6019
