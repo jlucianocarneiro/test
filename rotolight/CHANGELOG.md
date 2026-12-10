@@ -21,6 +21,8 @@ Formato (mantido daqui pra frente): `Adicionado · Alterado · Corrigido · Remo
 - **Alterado:** modo padrão ao ligar a placa = **AZUL|VERMELHO**.
 - **Adicionado:** `firmware/grava_voz` (teste do microfone/coleta) e `coleta_voz.py`.
 - **Descartado (registrado):** detector próprio em português ("OK, ESP. Ligar Rotolight.", `firmware/voz_kws`): disparava com qualquer fala e ficou lento na placa; substituído pelo ESP-SR.
+- **Adicionado:** alimentação de teste com **2× XL6019 em OR** (Schottky 1N5822/SR340/SS34, cada buck a ~5,4 V) — `cad/esquema_controladora_2buck.svg`, doc 09. Não serve para a barra inteira (144 LEDs ≈ 8,6 A).
+- **Alterado:** fita registrada como **BTF-Lighting WS2812B** 144 LED/m, 1 m, IP65 (pedido de 30/11/2026, chega ~15/12); medir a largura real (modelo usa `w_fita = 12 mm`).
 - **Teste de bancada (01/12/2026):** tela, cores, touch, faixa animada e fita (30 LEDs no IO14) confirmados com 3 modos; 11 modos com páginas e comando de voz ESP-SR confirmados na bancada.
 
 ## [v0.8] — barra encostada no vidro + controladora ESP32  (atual)

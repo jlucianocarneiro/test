@@ -21,7 +21,7 @@ Você vai continuar o projeto **Rotolight LED** — uma barra estroboscópica de
 
 Barra única ao longo do topo do para-brisa, passando acima do retrovisor, com a fita RGB endereçável que o usuário já comprou. É só a barra (suporte/fixação ainda não foi desenhado).
 
-- **Fita:** SEZO WS2812B — 5 V, 144 LED/m, 1 m (=144 LEDs), IP65 (silicone). Já comprada. Medir largura/espessura reais (o modelo usa 12 × 3 mm).
+- **Fita:** BTF-Lighting WS2812B — 5 V, 144 LED/m, 1 m (=144 LEDs), IP65 (silicone). Comprada (chega ~15/12/2026). Medir largura/espessura reais (o modelo usa 12 × 3 mm).
 - **Corte (perfil):** a barra encosta na **inclinação do para-brisa** e a fita fica numa **câmara fechada** — vidro na frente, aba curta em cima, aba longa embaixo, barra de alumínio atrás. A luz só sai pelo vidro (não ofusca os ocupantes); o reflexo cai na aba de baixo (preta/fosca). Seção ≈ 23,25 × 52,3 mm (com o vidro a 30°, provisório). A profundidade depende da inclinação do vidro (parâmetro `ang_vidro`).
 - **Alumínio:** barra chata **3/4" × 1/8" (19,05 × 3,18 mm)**, contínua (1100 mm, provisório). É a espinha/dissipador e a parede de trás; corre na ranhura de todos os trechos e alinha a barra. **O usuário já achou no Mercado Livre** ("5 Barra Chata Alumínio 3/4 x 1/8 ... 1,20mt") — medida certa, sem mudar o modelo. Pintar as costas de preto fosco (opcional).
 - **Material de impressão:** **PETG preto** (não PLA — esquenta demais atrás do vidro). Impressora **Bambu Lab A1** (mesa 256 mm).

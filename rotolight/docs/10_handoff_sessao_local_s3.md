@@ -78,7 +78,7 @@ claude
 > 6. Ao final, faça commit das correções de `CONFIG_TELA`/pinos e push na mesma branch.
 
 ## Observações de hardware (teste de bancada)
-- Alimentação da fita e do ESP32: **XL6019 ajustado a 5,0 V** (medir antes de ligar a fita).
+- Alimentação da fita e do ESP32: **XL6019 ajustado a 5,0 V** (medir antes de ligar a fita). Para mais LEDs no teste: **2× XL6019 em OR** com Schottky ≥ 3 A, cada um a ~5,4 V (ver `docs/09_controladora_v08.md` e `cad/esquema_controladora_2buck.svg`).
 - Dado da fita: **GPIO do `PINO_DADOS`** ──[330 Ω]── DIN (level-shifter 3,3→5 V opcional).
 - `1000 µF` entre 5 V e GND na entrada da fita. GND comum entre tudo.
 - Ver esquema: `cad/esquema_controladora.svg` (versão DevKit; na S3 os 3 botões

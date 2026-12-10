@@ -10,7 +10,7 @@ A luz só sai pelo para-brisa. Para os ocupantes, a barra mostra só o fundo da 
 
 O alumínio faz o papel da parede de trás que aparece no esboço. Ele é opaco e é ele que dissipa o calor dos LEDs. Fechar as costas com plástico prenderia o calor e obrigaria a imprimir com suporte.
 
-A fita é a mesma: **SEZO WS2812B**, 5 V, 144 LED/m, 1 m, IP65. A controladora não foi alterada, e o suporte só será tratado depois que você aprovar a barra.
+A fita é a **BTF-Lighting WS2812B**, 5 V, 144 LED/m, 1 m, IP65 (comprada em 30/11/2026, no lugar da SEZO; mesmas especificações). A controladora não foi alterada, e o suporte só será tratado depois que você aprovar a barra.
 
 Veja `Rotolight_LED_v_08_barra_corte.svg` (o corte com cotas).
 
@@ -98,7 +98,7 @@ São **4 clipes** (um por emenda). Se quiser cobrir também as pontas e o meio d
 
 | Item | Qtd |
 |---|---|
-| Fita SEZO WS2812B 144 LED/m IP65, 1 m | 1 (**já comprada**) |
+| Fita BTF-Lighting WS2812B 144 LED/m IP65, 1 m | 1 (**comprada**, chega ~15/12/2026) |
 | Barra chata de alumínio **3/4" × 1/8"** | 1 × 1100 mm |
 | Prensa-cabo PG7 (na tampa vazada, saída do cabo) | 1 |
 | Parafuso M3 × 8 | 4 |
