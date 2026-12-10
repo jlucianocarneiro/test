@@ -37,7 +37,18 @@ No pior caso (modo **BRANCO**, ~60 mA/LED), 1,8 A ÷ 0,06 ≈ **30 LEDs**. Por i
 - **Confira a temperatura do XL6019 sob carga.** Se ficar frio, dá para subir `N_LEDS`.
 - Para a **barra inteira de 1 m (144 LEDs)** no carro, aí sim é preciso um **buck 12→5 V dedicado de 5–10 A** (único item a comprar — ver abaixo).
 
-## Alimentação do teste: 2× XL6019 em OR (diodos na saída)
+## Alimentação do teste: fonte de bancada a 5 V (método preferido)
+
+Temos uma **fonte de bancada** com saídas fixas **3,3 / 5 / 12 V** e uma **ajustável** (com limite de corrente). Para o teste, ela alimenta a fita **direto em 5 V** — **sem XL6019 e sem diodos** (esses só convertem 12→5 V, necessários na versão do carro). Esquema: `cad/esquema_controladora_bancada_5v.svg`.
+
+- **ESP32-S3:** energia e gravação pelo **USB** (deixar no USB).
+- **Fita:** 5 V **da fonte**. 1º teste na **saída ajustável em 5,0 V** com **limite de corrente** (~1–2 A) para subir em rampa; para a fita inteira, a **saída fixa de 5 V** (se entregar ~9–10 A).
+- **Massa comum:** V− da fonte ↔ GND do ESP32 ↔ GND da fita. A fonte alimenta **só a fita**.
+- ⚠️ Com o ESP32 no USB, **não** ligar o +5 V da fonte no **5V/VIN** (duas fontes). Compartilham só o GND.
+- **GPIO14** ──[220/330 Ω]── **DIN** · **1000 µF** entre 5 V e GND na entrada da fita.
+- **Quantos LEDs:** branco cheio ≈ 60 mA/LED → 3 A ≈ 45 LEDs · 5 A ≈ 80 · ~9–10 A = 144 (fita inteira). Depende da corrente da saída usada; subir `N_LEDS` em degraus e checar temperatura. `FastLED.setMaxPowerInVoltsAndMilliamps` mantém o teto.
+
+## Alimentação alternativa (sem bancada): 2× XL6019 em OR (diodos na saída)
 
 Para acender mais LEDs no teste sem comprar o buck dedicado, usam-se **dois XL6019 em paralelo** com um **diodo Schottky na saída de cada um** (ligação "OR"). Os diodos impedem o **retorno** de corrente de um buck para o outro; a divisão de corrente ainda é desigual, mas soma com segurança. Esquema: `cad/esquema_controladora_2buck.svg`.
 

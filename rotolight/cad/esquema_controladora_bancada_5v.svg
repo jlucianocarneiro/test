@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="560" viewBox="0 0 1040 560" font-family="Arial">
+<rect width="1040" height="560" fill="#fff"/>
+<text x="520" y="30" font-size="20" text-anchor="middle" font-weight="bold">Rotolight — teste com fonte de bancada (5 V direto na fita)</text>
+<text x="520" y="52" font-size="13" text-anchor="middle" fill="#555">ESP32-S3 no USB · fita a 5 V da fonte · massa comum — sem XL6019, sem diodos</text>
+<defs>
+  <marker id="a" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#333"/></marker>
+</defs>
+
+<!-- FONTE DE BANCADA -->
+<rect x="24" y="130" width="180" height="250" rx="6" fill="#eef3f8" stroke="#2a6f97"/>
+<text x="114" y="156" font-size="14" text-anchor="middle" font-weight="bold">Fonte de bancada</text>
+<text x="114" y="176" font-size="11" text-anchor="middle" fill="#555">saídas: 3,3 V · 5 V · 12 V</text>
+<text x="114" y="192" font-size="11" text-anchor="middle" fill="#c0392b">+ ajustável (tem limite de corrente)</text>
+<text x="40" y="226" font-size="12" font-weight="bold" fill="#333">Para a fita, use:</text>
+<text x="40" y="244" font-size="11" fill="#333">• ajustável em 5,0 V (rampa)</text>
+<text x="40" y="260" font-size="11" fill="#333">• ou a fixa 5 V (corrente alta)</text>
+<circle cx="204" cy="300" r="4" fill="#e00"/><text x="196" y="296" font-size="11" text-anchor="end">+5 V</text>
+<circle cx="204" cy="350" r="4" fill="#111"/><text x="196" y="354" font-size="11" text-anchor="end">GND</text>
+
+<!-- BARRAMENTOS -->
+<line x1="204" y1="300" x2="1010" y2="300" stroke="#e00" stroke-width="3"/>
+<text x="220" y="293" font-size="12" fill="#e00" font-weight="bold">5 V (medir ~5,0 V sob carga)</text>
+<line x1="204" y1="350" x2="1010" y2="350" stroke="#111" stroke-width="3"/>
+<text x="220" y="368" font-size="12" fill="#111" font-weight="bold">GND comum</text>
+
+<!-- PC / USB -->
+<rect x="360" y="90" width="170" height="44" rx="6" fill="#f4f4f4" stroke="#333"/>
+<text x="445" y="112" font-size="12" text-anchor="middle" font-weight="bold">PC (USB)</text>
+<text x="445" y="127" font-size="10" text-anchor="middle" fill="#555">alimenta e grava o ESP32</text>
+<line x1="445" y1="134" x2="445" y2="170" stroke="#06c" stroke-width="2.5" marker-end="url(#a)"/>
+
+<!-- ESP32-S3 -->
+<rect x="360" y="170" width="220" height="150" rx="8" fill="#f4f4f4" stroke="#333"/>
+<text x="470" y="196" font-size="14" text-anchor="middle" font-weight="bold">ESP32-S3 (ES3C40P)</text>
+<text x="470" y="213" font-size="10" text-anchor="middle" fill="#555">tela + touch · energia pelo USB</text>
+<circle cx="470" cy="170" r="4" fill="#06c"/><text x="478" y="165" font-size="10">USB 5V</text>
+<text x="400" y="250" font-size="10" fill="#c0392b">NÃO ligar +5 V da fonte</text>
+<text x="400" y="263" font-size="10" fill="#c0392b">no 5V/VIN (já tem USB)</text>
+<!-- GPIO14 -->
+<circle cx="580" cy="250" r="4" fill="#0a0"/><text x="572" y="246" font-size="12" text-anchor="end" font-weight="bold">GPIO14</text>
+<text x="470" y="300" font-size="10" fill="#555" text-anchor="middle">(dados da fita)</text>
+<!-- GND do ESP32 -> barramento -->
+<circle cx="420" cy="320" r="4" fill="#111"/><text x="412" y="316" font-size="10" text-anchor="end">GND</text>
+<line x1="420" y1="320" x2="420" y2="350" stroke="#111" stroke-width="2.5"/>
+
+<!-- RESISTOR 220/330 -->
+<line x1="580" y1="250" x2="628" y2="250" stroke="#0a0" stroke-width="2.5"/>
+<rect x="628" y="241" width="54" height="18" fill="#fff" stroke="#0a0"/><text x="655" y="254" font-size="10" text-anchor="middle">220/330 Ω</text>
+<line x1="682" y1="250" x2="760" y2="250" stroke="#0a0" stroke-width="2.5"/>
+
+<!-- CAP 1000uF -->
+<line x1="800" y1="300" x2="800" y2="350" stroke="#444" stroke-width="1.5" stroke-dasharray="3 2"/>
+<rect x="788" y="318" width="24" height="10" fill="#fff" stroke="#444"/>
+<text x="822" y="326" font-size="10" fill="#444">1000 µF</text>
+
+<!-- FITA WS2812B -->
+<rect x="820" y="170" width="200" height="150" rx="8" fill="#fff7d6" stroke="#333"/>
+<text x="920" y="196" font-size="14" text-anchor="middle" font-weight="bold">Fita WS2812B</text>
+<text x="920" y="214" font-size="11" text-anchor="middle" fill="#555">BTF-Lighting 144/m, 5 V</text>
+<rect x="846" y="236" width="20" height="20" rx="4" fill="#e00"/><rect x="876" y="236" width="20" height="20" rx="4" fill="#0b0"/><rect x="906" y="236" width="20" height="20" rx="4" fill="#00e"/>
+<text x="920" y="296" font-size="10" text-anchor="middle" fill="#555">entra pela ponta: 5V · DIN · GND</text>
+<circle cx="845" cy="170" r="4" fill="#e00"/><text x="837" y="166" font-size="10" text-anchor="end">5V</text>
+<circle cx="920" cy="170" r="4" fill="#0a0"/><text x="920" y="162" font-size="10" text-anchor="middle">DIN</text>
+<circle cx="1000" cy="170" r="4" fill="#111"/><text x="1008" y="166" font-size="10">GND</text>
+<line x1="845" y1="170" x2="845" y2="300" stroke="#e00" stroke-width="2.5"/>
+<line x1="760" y1="250" x2="760" y2="150" stroke="#0a0" stroke-width="2.5"/>
+<line x1="760" y1="150" x2="920" y2="150" stroke="#0a0" stroke-width="2.5"/>
+<line x1="920" y1="150" x2="920" y2="170" stroke="#0a0" stroke-width="2.5" marker-end="url(#a)"/>
+<line x1="1000" y1="170" x2="1000" y2="350" stroke="#111" stroke-width="2.5"/>
+
+<!-- NOTAS -->
+<rect x="24" y="410" width="996" height="130" rx="6" fill="#f7f9fb" stroke="#ccd"/>
+<text x="40" y="434" font-size="13" font-weight="bold" fill="#2a6f97">Procedimento e cuidados</text>
+<text x="40" y="456" font-size="12" fill="#333">1. Massa comum: V− da fonte, GND do ESP32 e GND da fita no mesmo ponto. A fonte alimenta só a FITA.</text>
+<text x="40" y="475" font-size="12" fill="#333">2. 1º teste na saída AJUSTÁVEL: 5,0 V, limite de corrente ~1–2 A; suba o nº de LEDs (N_LEDS) em degraus.</text>
+<text x="40" y="494" font-size="12" fill="#333">3. Fita inteira (144 ≈ 8,6 A no branco): use a saída FIXA de 5 V (se entregar ~9–10 A). Cheque a temperatura.</text>
+<text x="40" y="513" font-size="12" fill="#333">4. Ajuste 5,0–5,1 V (nunca &gt; 5,3 V). FastLED.setMaxPowerInVoltsAndMilliamps mantém um teto de segurança.</text>
+<text x="40" y="532" font-size="11" fill="#777">Os XL6019 + diodos (esquema 2-buck) ficam para a versão no carro, que parte do 12 V.</text>
+</svg>
