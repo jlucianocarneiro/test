@@ -80,9 +80,10 @@ Para acender mais LEDs no teste sem comprar o buck dedicado, usam-se **dois XL60
 | Condição | Corrente | Observação |
 |---|---|---|
 | 72 LEDs, modo não informado | 2,52 A | meia barra |
-| **BRANCO, 144 LEDs** (pior caso) | ~4,2 A → **3,99 A** | cai ao aquecer; fita a **38 °C** ao ar livre |
+| **BRANCO, 144 LEDs** (pior caso) | ~4,2 A → **3,99 A** | cai ao aquecer; fita a **38 °C**, **42 °C na ponta** (ponto mais quente), ao ar livre |
 
 - O firmware não limitou o branco (brilho 255; o modelo do FastLED dá ~6,2 A, abaixo do teto de 9 A).
 - Implicação para o carro: o buck 12→5 V de **~6 A** atende com folga (antes previsto 5–10 A).
-- Pendente: tensão nos pads do fim da fita com BRANCO ligado (≥4,7 V = fiação ok).
+- Fonte segura bem os 5 V no pior caso (leitura na fonte). Pendente: tensão nos pads do fim da fita com BRANCO ligado (≥4,7 V = fiação ok).
+- Ponta mais quente que o meio: provável calor da ligação de energia dessa ponta; conferir aperto/bitola.
 - Calor: 38 °C ao ar livre. Dentro da barra de PETG com sol no para-brisa, considerar limitar o BRANCO contínuo.
