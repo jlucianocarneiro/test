@@ -364,17 +364,17 @@ const CRGB AZ = CRGB(0, 0, 255), VM = CRGB(255, 0, 0), AMBAR = CRGB(255, 110, 0)
 
 // Varredura: brilho pelo tempo desde a última passagem do ponto (onda
 // triangular) — rastro independente da taxa de quadros.
-// Cursor = cabeça acesa (cabeca LEDs) + rastro que apaga (rastro LEDs); passo = ms por LED.
+// Cursor = cabeça acesa (cabeca LEDs) + rastro que apaga (rastro LEDs); passo = décimos de ms por LED.
 // Base original: 30 ms/LED, cabeça 1, rastro ~7. Varredura: 3x maior e 2x mais rápida;
 // varredura dupla: 2x maior e 2x mais rápida.
-const uint16_t VR_PASSO = 15,  VR_CABECA = 3, VR_RASTRO = 20;   // VARREDURA (144 LEDs: ~2,2 s por travessia)
-const uint16_t VD_PASSO = 15,  VD_CABECA = 2, VD_RASTRO = 13;   // VARREDURA_DUPLA
+const uint16_t VR_PASSO = 75,  VR_CABECA = 3, VR_RASTRO = 20;   // VARREDURA: 7,5 ms/LED (144 LEDs: ~1,1 s por travessia)
+const uint16_t VD_PASSO = 75,  VD_CABECA = 2, VD_RASTRO = 13;   // VARREDURA_DUPLA: 7,5 ms/LED
 // GIROFLEX: cabeça sólida + rastro; antes era um facho de borda suave (~52 LEDs, 0,9 s por volta).
 const uint16_t GF_PASSO = 6,   GF_CABECA = 8, GF_RASTRO = 40;   // 144 LEDs: ~0,86 s por travessia
 uint8_t brilhoVarredura(uint16_t i, uint16_t n, uint32_t t, uint16_t passo, uint16_t cabeca, uint16_t rastro) {
   if (n < 2) return 255;
   uint32_t P  = 2UL * (n - 1) * passo;             // período ida+volta
-  int32_t  tt = t % P;
+  int32_t  tt = (int32_t)(((uint64_t)t * 10) % P);  // t em ms -> décimos de ms
   int32_t  ida = (int32_t)i * passo, volta = (int32_t)(2 * (n - 1) - i) * passo;
   int32_t  cand[4] = { ida, volta, ida - (int32_t)P, volta - (int32_t)P };
   int32_t  ult = INT32_MIN;
