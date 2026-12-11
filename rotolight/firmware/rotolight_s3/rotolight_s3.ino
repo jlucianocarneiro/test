@@ -369,6 +369,8 @@ const CRGB AZ = CRGB(0, 0, 255), VM = CRGB(255, 0, 0), AMBAR = CRGB(255, 110, 0)
 // varredura dupla: 2x maior e 2x mais rápida.
 const uint16_t VR_PASSO = 15,  VR_CABECA = 3, VR_RASTRO = 20;   // VARREDURA (144 LEDs: ~2,2 s por travessia)
 const uint16_t VD_PASSO = 15,  VD_CABECA = 2, VD_RASTRO = 13;   // VARREDURA_DUPLA
+// GIROFLEX: cabeça sólida + rastro; antes era um facho de borda suave (~52 LEDs, 0,9 s por volta).
+const uint16_t GF_PASSO = 6,   GF_CABECA = 8, GF_RASTRO = 40;   // 144 LEDs: ~0,86 s por travessia
 uint8_t brilhoVarredura(uint16_t i, uint16_t n, uint32_t t, uint16_t passo, uint16_t cabeca, uint16_t rastro) {
   if (n < 2) return 255;
   uint32_t P  = 2UL * (n - 1) * passo;             // período ida+volta
@@ -400,12 +402,14 @@ void calculaLeds(Modo m, uint32_t t) {
     case VARREDURA:
       for (uint16_t i = 0; i < n; i++) leds[i] = CRGB(brilhoVarredura(i, n, t, VR_PASSO, VR_CABECA, VR_RASTRO), 0, 0);
       break;
-    case GIROFLEX: {                 // lóbulo de luz que gira (espelho rotativo)
-      float fase = (t % 900) / 900.0f;                   // 1 volta a cada 0,9 s
+    case GIROFLEX: {                 // cursor que só anda p/ a direita; o próximo nasce na
+                                     // esquerda quando a cabeça do anterior sai pela direita
+      float cab = (float)(n * (t % ((uint32_t)n * GF_PASSO))) / ((float)n * GF_PASSO); // posição da cabeça
       for (uint16_t i = 0; i < n; i++) {
-        float d = fabsf((float)i / n - fase); if (d > 0.5f) d = 1.0f - d;
-        float v = d < 0.18f ? cosf(d / 0.18f * 1.5708f) : 0.0f;   // facho com borda suave
-        leds[i] = CRGB((uint8_t)(255 * v), 0, 0);
+        float d = cab - i; if (d < 0) d += n;            // distância atrás da cabeça (com volta)
+        float v = d < GF_CABECA ? 1.0f
+                : (d < GF_CABECA + GF_RASTRO ? 1.0f - (d - GF_CABECA) / GF_RASTRO : 0.0f);
+        leds[i] = CRGB((uint8_t)(255 * v * v), 0, 0);
       }
       break; }
     case BLOCOS: {                   // 6 blocos em xadrez, invertendo a cada 220 ms
