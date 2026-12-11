@@ -63,10 +63,14 @@
 <line x1="702" y1="275" x2="770" y2="275" stroke="#0a0" stroke-width="3"/>
 <text x="736" y="268" font-size="9" fill="#0a0">verde (fita)</text>
 
-<!-- CAP 1000uF no trilho da fita -->
-<line x1="812" y1="310" x2="812" y2="355" stroke="#444" stroke-width="1.5" stroke-dasharray="3 2"/>
-<rect x="800" y="326" width="24" height="10" fill="#fff" stroke="#444"/>
-<text x="834" y="334" font-size="10" fill="#444">1000 µF</text>
+<!-- CAP 1000uF entre 5V e GND, perto da fita -->
+<line x1="790" y1="310" x2="790" y2="324" stroke="#e00" stroke-width="2.5"/>
+<line x1="772" y1="324" x2="808" y2="324" stroke="#111" stroke-width="3"/>
+<path d="M772,334 Q790,344 808,334" fill="none" stroke="#111" stroke-width="3"/>
+<line x1="790" y1="337" x2="790" y2="355" stroke="#111" stroke-width="2.5"/>
+<text x="781" y="320" font-size="13" fill="#e00" font-weight="bold">+</text>
+<text x="766" y="328" font-size="11" fill="#111" text-anchor="end" font-weight="bold">1000 µF</text>
+<text x="766" y="342" font-size="9" fill="#555" text-anchor="end">(opcional, perto da fita)</text>
 
 <!-- FITA WS2812B -->
 <rect x="830" y="175" width="200" height="160" rx="8" fill="#fff7d6" stroke="#333"/>
