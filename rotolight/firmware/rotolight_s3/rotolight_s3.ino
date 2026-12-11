@@ -62,8 +62,9 @@
                                   // (Alternativa p/ build final: conector UART com RXD=IO44 + GND + 5V.)
                                   // GND vem do mesmo conector (massa comum). (Alt.: IO14 no header P3/P4.)
 #define ORDEM_CORES  GRB
-const uint16_t N_LEDS   = 30;     // TESTE (limite do XL6019). Barra inteira = 144 com buck dedicado
-const uint16_t LIMITE_mA = 1800;  // teto de corrente compatível com o XL6019
+const uint16_t N_LEDS   = 144;    // barra inteira de 1 m (144 LEDs/m). Fonte: rail +5V da ATX via Wago
+const uint16_t LIMITE_mA = 9000;  // teto p/ rail +5V da ATX (250W). Branco full 144 ~8,6 A; modos
+                                  // policia (vermelho/azul) puxam ~3 A. Reduza se seu rail for menor.
 CRGB leds[N_LEDS];
 
 // ---- CONFIG_TELA: LCDwiki ES3C40P (4,0" IPS) -------------------------
