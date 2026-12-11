@@ -63,8 +63,9 @@
                                   // GND vem do mesmo conector (massa comum). (Alt.: IO14 no header P3/P4.)
 #define ORDEM_CORES  GRB
 const uint16_t N_LEDS   = 144;    // barra inteira de 1 m (144 LEDs/m). Fonte: rail +5V da ATX via Wago
-const uint16_t LIMITE_mA = 9000;  // teto no rail +5V da ATX. Medido na bancada: 72 LEDs = 2,52 A.
-                                  // Branco full 144 teorico ~8,6 A.
+const uint16_t LIMITE_mA = 9000;  // teto no rail +5V da ATX. Medido na bancada: 72 LEDs = 2,52 A (modo n/i).
+                                  // Medido: BRANCO, 144 LEDs, ATX via Wago, fita ao ar livre: ~4,2 A caindo
+                                  // p/ 3,99 A ao aquecer; fita a 38 °C (tempo ligado e tensão na ponta n/i).
 CRGB leds[N_LEDS];
 
 // ---- CONFIG_TELA: LCDwiki ES3C40P (4,0" IPS) -------------------------

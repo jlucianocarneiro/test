@@ -74,3 +74,15 @@ Para acender mais LEDs no teste sem comprar o buck dedicado, usam-se **dois XL60
 ## Firmware
 
 `firmware/rotolight/rotolight.ino` já está adaptado para **ESP32** (pinos acima, `N_LEDS = 30`, `LIMITE_mA = 1800`). Os 3 modos (pisca vermelho; pisca metade azul/metade vermelho; branco fixo) e o comportamento dos botões continuam iguais. Compilar na Arduino IDE com a placa **"ESP32 Dev Module"** e a biblioteca **FastLED**.
+
+## Medições de bancada (10/12) — barra 144 LEDs, rail +5 V da ATX via Wago
+
+| Condição | Corrente | Observação |
+|---|---|---|
+| 72 LEDs, modo não informado | 2,52 A | meia barra |
+| **BRANCO, 144 LEDs** (pior caso) | ~4,2 A → **3,99 A** | cai ao aquecer; fita a **38 °C** ao ar livre |
+
+- O firmware não limitou o branco (brilho 255; o modelo do FastLED dá ~6,2 A, abaixo do teto de 9 A).
+- Implicação para o carro: o buck 12→5 V de **~6 A** atende com folga (antes previsto 5–10 A).
+- Pendente: tensão nos pads do fim da fita com BRANCO ligado (≥4,7 V = fiação ok).
+- Calor: 38 °C ao ar livre. Dentro da barra de PETG com sol no para-brisa, considerar limitar o BRANCO contínuo.
