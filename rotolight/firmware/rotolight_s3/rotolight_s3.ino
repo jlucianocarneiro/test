@@ -62,8 +62,8 @@
                                   // (Alternativa p/ build final: conector UART com RXD=IO44 + GND + 5V.)
                                   // GND vem do mesmo conector (massa comum). (Alt.: IO14 no header P3/P4.)
 #define ORDEM_CORES  GRB
-const uint16_t N_LEDS   = 72;     // TESTE: metade da barra (72 de 144). Branco full ~4,3 A. Fonte: ATX via Wago
-const uint16_t LIMITE_mA = 5000;  // teto p/ meia barra no rail +5V da ATX. Barra inteira: N_LEDS=144, LIMITE_mA=9000
+const uint16_t N_LEDS   = 144;    // barra inteira de 1 m (144 LEDs/m). Meia barra validada: 72 LEDs = 2,52 A (vermelho/azul)
+const uint16_t LIMITE_mA = 9000;  // teto no rail +5V da ATX via Wago. Branco full 144 ~8,6 A; vermelho/azul ~5 A
 CRGB leds[N_LEDS];
 
 // ---- CONFIG_TELA: LCDwiki ES3C40P (4,0" IPS) -------------------------
