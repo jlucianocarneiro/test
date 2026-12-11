@@ -84,6 +84,7 @@ Para acender mais LEDs no teste sem comprar o buck dedicado, usam-se **dois XL60
 
 - O firmware não limitou o branco (brilho 255; o modelo do FastLED dá ~6,2 A, abaixo do teto de 9 A).
 - Implicação para o carro: o buck 12→5 V de **~6 A** atende com folga (antes previsto 5–10 A).
-- Fonte segura bem os 5 V no pior caso (leitura na fonte). Pendente: tensão nos pads do fim da fita com BRANCO ligado (≥4,7 V = fiação ok).
+- Fonte segura bem os 5 V no pior caso (leitura na fonte). Tensão nos pads do fim da fita não foi medida na bancada; medir na instalação do carro com BRANCO ligado (≥4,7 V = fiação ok).
+- Teste de bancada concluído e aprovado pelo usuário em 11/12; barra guardada.
 - Ponta mais quente que o meio: provável calor da ligação de energia dessa ponta; conferir aperto/bitola.
 - Calor: 38 °C ao ar livre. Dentro da barra de PETG com sol no para-brisa, considerar limitar o BRANCO contínuo.
