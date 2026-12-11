@@ -92,7 +92,7 @@ A controladora e a barra inteira foram testadas e aprovadas na bancada. A config
 | Teste | Tensão | Corrente | Temp. | Obs. |
 |---|---|---|---|---|
 | 72 LEDs (modo n/i) | — | 2,52 A | — | modo não informado |
-| **144 LEDs, branco** | **5 V (lido na fonte)** | **~4,2 → 3,99 A** (≈20 W) | **~38 °C (meio) · 42 °C (ponta)** | corrente cai ao aquecer |
+| **144 LEDs, branco** | **5 V (lido na fonte)** | **~4,2 → 3,99 A** (≈20 W) | **~38 °C (meio) · 42 °C (ponta)** | brilho uniforme até a ponta (confirmado pelo usuário); corrente cai ao aquecer |
 
 - A fonte segurou bem os 5 V no pior caso (leitura na fonte); o firmware não limitou o branco (modelo do FastLED ~6 A, abaixo do teto de 9 A).
 - **Temperatura 38–42 °C** no pior caso (branco fixo, ao ar livre) — seguro, **sem dissipador**.
