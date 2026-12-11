@@ -27,9 +27,15 @@ com a Tabela 2.1 do manual, de onde saiu o restante da pinagem:
 | SD (SDIO) CLK/CMD/D0..D3 | 38/40/39/41/48/47 | |
 | LED RGB · BAT_ADC · BOOT | 42 · 9 · 0 | |
 | **Livres (conector P3/P4)** | **2, 3, 14, 21** | IO3 é strapping |
-| **Conector UART** (RXD/TXD/GND/5V) | RXD=**44** · TXD=43 | **fita no IO44** (RXD) — único conector que o usuário tem; RXD evita o log de boot que o TXD(43) manda. GND e massa comum saem deste conector. |
+| **Conector superior** (IO2/IO3/IO14/IO21) | **dados = IO14** (fio amarelo) | é o conector que o usuário tem. **Sem GND/5V** neste conector. Fio preto = IO3 (NÃO é terra). |
+| **Conector UART** (RXD/TXD/GND/5V) | RXD=44 · TXD=43 | alternativa p/ build final (tem GND+5V); não usado no teste. |
 
-> **Atualização (10/12):** `PINO_DADOS` mudou de **14 → 44** porque só há o conector UART disponível. **Regravar o firmware** com o novo pino. Fita a 5 V da fonte de bancada; ESP32 pelo USB; GND comum (ver `cad/montagem_protoboard_teste.svg`).
+> **Atualização (11/12) — vale sobre tudo acima:**
+> - **`PINO_DADOS = 14`** (fio amarelo do conector superior). O 44 foi revertido: o cabo físico está no conector superior, que não tem GND.
+> - **GND comum:** garra no metal do conector USB do ESP → Wago GND (a corrente de dados precisa dessa referência).
+> - **Alimentação:** rail **+5 V da ATX (250 W)** distribuído por **conectores Wago**, injeção nas 2 pontas da fita. Resistor ~300 Ω no dado; cap 1000 µF/16 V na entrada. Ver `cad/montagem_wago_barra.svg`.
+> - **`N_LEDS = 72`** (teste de meia barra; barra inteira = 144). `LIMITE_mA = 5000`.
+> - **AÇÃO NECESSÁRIA:** a placa ainda roda binário antigo (30 LEDs). **`git pull` + recompilar + regravar** para valer a mudança.
 
 Configuração da tela usada: `Panel_ST7796`, `invert = true`, `rgb_order = false`,
 40 MHz, rotação 0 — **cores e touch conferidos na bancada**, sem ajuste extra.
