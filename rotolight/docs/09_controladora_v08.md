@@ -74,3 +74,33 @@ Para acender mais LEDs no teste sem comprar o buck dedicado, usam-se **dois XL60
 ## Firmware
 
 `firmware/rotolight/rotolight.ino` já está adaptado para **ESP32** (pinos acima, `N_LEDS = 30`, `LIMITE_mA = 1800`). Os 3 modos (pisca vermelho; pisca metade azul/metade vermelho; branco fixo) e o comportamento dos botões continuam iguais. Compilar na Arduino IDE com a placa **"ESP32 Dev Module"** e a biblioteca **FastLED**.
+
+---
+
+## ✅ Validação de bancada CONCLUÍDA (11/12) — vale sobre as seções acima
+
+A controladora e a barra inteira foram testadas e aprovadas na bancada. A configuração abaixo é a **final do teste** e supera o planejamento anterior (XL6019, GPIO44, N_LEDS=30).
+
+**Montagem validada:**
+- **Dados:** `PINO_DADOS = 14` (IO14, fio amarelo do conector superior IO2/IO3/IO14/IO21) ──[~300 Ω]── DIN. *(O fio preto desse conector é IO3, não é terra.)*
+- **GND comum:** garra no metal do conector USB do ESP → Wago GND (referência do sinal de dados).
+- **Alimentação:** rail **+5 V da fonte ATX 250 W** distribuído por **conectores Wago** (5 V e GND), com **injeção nas 2 pontas** da fita. Capacitor **1000 µF / 16 V** na entrada.
+- **ESP32-S3:** energizado e gravado pela **USB**.
+- Esquemas: `cad/esquema_controladora_bancada_5v.svg` e `cad/montagem_wago_barra.svg`.
+
+**Medições:**
+| Teste | Tensão | Corrente | Obs. |
+|---|---|---|---|
+| 72 LEDs, branco | 5,00 V | 2,52 A | ~35 mA/LED |
+| **144 LEDs, branco** | **5,00 V (CV)** | **3,955 A** (19,77 W) | ~27 mA/LED; brilho **uniforme** |
+| 144 LEDs, após tempo ligada | — | — | **41 °C** (seguro; sem dissipador) |
+
+- A fonte permaneceu em **CV** (nunca entrou em limite de corrente).
+- Brilho **uniforme** em toda a barra — injeção nas 2 pontas elimina o droop.
+- 41 °C no pior caso (branco fixo); modos polícia (vermelho/azul) esquentam menos.
+
+**Firmware (`firmware/rotolight_s3/`):** `PINO_DADOS = 14`, `N_LEDS = 144`, `LIMITE_mA = 9000`.
+FQBN: `esp32:esp32:esp32s3:USBMode=hwcdc,CDCOnBoot=cdc,PSRAM=opi,FlashMode=qio,FlashSize=16M,PartitionScheme=esp_sr_16`.
+11 modos em 3 páginas + comando de voz offline + UI tema escuro PCDF (brasão) — todos testados.
+
+**Pendências do projeto (não elétricas):** medir o carro para fechar `L_barra`; conferir largura real da fita (modelo usa 12 mm); imprimir a barra.
