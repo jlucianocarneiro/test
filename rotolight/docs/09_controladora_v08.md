@@ -88,19 +88,19 @@ A controladora e a barra inteira foram testadas e aprovadas na bancada. A config
 - **ESP32-S3:** energizado e gravado pela **USB**.
 - Esquemas: `cad/esquema_controladora_bancada_5v.svg` e `cad/montagem_wago_barra.svg`.
 
-**Medições:**
-| Teste | Tensão | Corrente | Obs. |
-|---|---|---|---|
-| 72 LEDs, branco | 5,00 V | 2,52 A | ~35 mA/LED |
-| **144 LEDs, branco** | **5,00 V (CV)** | **3,955 A** (19,77 W) | ~27 mA/LED; brilho **uniforme** |
-| 144 LEDs, após tempo ligada | — | — | **41 °C** (seguro; sem dissipador) |
+**Medições (branco = pior caso; a corrente cai um pouco ao aquecer):**
+| Teste | Tensão | Corrente | Temp. | Obs. |
+|---|---|---|---|---|
+| 72 LEDs, branco | 5,00 V | 2,52 A | — | ~35 mA/LED |
+| **144 LEDs, branco** | **5,00 V (CV)** | **~4,2 → 3,95 A** (≈20 W) | **38–41 °C** | brilho **uniforme**; cai ao aquecer |
 
-- A fonte permaneceu em **CV** (nunca entrou em limite de corrente).
+- A fonte permaneceu em **CV** (nunca entrou em limite de corrente); o firmware não limitou o branco (modelo do FastLED ~6 A, abaixo do teto de 9 A).
 - Brilho **uniforme** em toda a barra — injeção nas 2 pontas elimina o droop.
-- 41 °C no pior caso (branco fixo); modos polícia (vermelho/azul) esquentam menos.
+- **Temperatura 38–41 °C** no pior caso (branco fixo, ao ar livre) — seguro, **sem dissipador**. Modos polícia (vermelho/azul) esquentam menos.
+- **Implicação para o carro:** um buck 12→5 V de **~6 A** atende com folga (antes previsto 5–10 A). Dentro da barra de PETG com sol no para-brisa, considerar limitar o BRANCO contínuo.
 
 **Firmware (`firmware/rotolight_s3/`):** `PINO_DADOS = 14`, `N_LEDS = 144`, `LIMITE_mA = 9000`.
 FQBN: `esp32:esp32:esp32s3:USBMode=hwcdc,CDCOnBoot=cdc,PSRAM=opi,FlashMode=qio,FlashSize=16M,PartitionScheme=esp_sr_16`.
-11 modos em 3 páginas + comando de voz offline + UI tema escuro PCDF (brasão) — todos testados.
+Modos em 3 páginas (inclui varredura/giroflex) + comando de voz offline + UI tema escuro PCDF (brasão) — todos testados.
 
-**Pendências do projeto (não elétricas):** medir o carro para fechar `L_barra`; conferir largura real da fita (modelo usa 12 mm); imprimir a barra.
+**Pendências:** tensão nos pads do fim da fita com BRANCO ligado (≥4,7 V = fiação ok); medir o carro para fechar `L_barra`; conferir largura real da fita (modelo usa 12 mm); imprimir a barra.

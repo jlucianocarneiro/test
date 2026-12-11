@@ -63,8 +63,9 @@
                                   // GND vem do mesmo conector (massa comum). (Alt.: IO14 no header P3/P4.)
 #define ORDEM_CORES  GRB
 const uint16_t N_LEDS   = 144;    // barra inteira de 1 m (144 LEDs/m). Fonte: rail +5V da ATX via Wago
-const uint16_t LIMITE_mA = 9000;  // teto p/ rail +5V da ATX (250W). Medido: 72 LEDs branco = 2,52 A,
-                                  // logo 144 branco ~5,0 A. Modos policia (verm/azul) puxam bem menos.
+const uint16_t LIMITE_mA = 9000;  // teto no rail +5V da ATX. Medido na bancada: 72 LEDs = 2,52 A (modo n/i).
+                                  // Medido: BRANCO, 144 LEDs, ATX via Wago, fita ao ar livre: ~4,2 A caindo
+                                  // p/ 3,99 A ao aquecer; fita a 38 °C (tempo ligado e tensão na ponta n/i).
 CRGB leds[N_LEDS];
 
 // ---- CONFIG_TELA: LCDwiki ES3C40P (4,0" IPS) -------------------------
@@ -364,19 +365,27 @@ const CRGB AZ = CRGB(0, 0, 255), VM = CRGB(255, 0, 0), AMBAR = CRGB(255, 110, 0)
 
 // Varredura: brilho pelo tempo desde a última passagem do ponto (onda
 // triangular) — rastro independente da taxa de quadros.
-const uint16_t VR_PASSO  = 30;    // ms por LED  (30 LEDs -> ~0,9 s por travessia)
-const uint16_t VR_RASTRO = 200;   // ms até o rastro apagar (~7 LEDs atrás do ponto)
-uint8_t brilhoVarredura(uint16_t i, uint16_t n, uint32_t t) {
+// Cursor = cabeça acesa (cabeca LEDs) + rastro que apaga (rastro LEDs); passo = décimos de ms por LED.
+// Base original: 30 ms/LED, cabeça 1, rastro ~7. Varredura: 3x maior e 2x mais rápida;
+// varredura dupla: 2x maior e 2x mais rápida.
+const uint16_t VR_PASSO = 75,  VR_CABECA = 3, VR_RASTRO = 20;   // VARREDURA: 7,5 ms/LED (144 LEDs: ~1,1 s por travessia)
+const uint16_t VD_PASSO = 75,  VD_CABECA = 2, VD_RASTRO = 13;   // VARREDURA_DUPLA: 7,5 ms/LED
+// GIROFLEX: cabeça sólida + rastro; antes era um facho de borda suave (~52 LEDs, 0,9 s por volta).
+const uint16_t GF_PASSO = 6,   GF_CABECA = 8, GF_RASTRO = 40;   // 144 LEDs: ~0,86 s por travessia
+uint8_t brilhoVarredura(uint16_t i, uint16_t n, uint32_t t, uint16_t passo, uint16_t cabeca, uint16_t rastro) {
   if (n < 2) return 255;
-  uint32_t P  = 2UL * (n - 1) * VR_PASSO;          // período ida+volta
-  int32_t  tt = t % P;
-  int32_t  ida = (int32_t)i * VR_PASSO, volta = (int32_t)(2 * (n - 1) - i) * VR_PASSO;
+  uint32_t P  = 2UL * (n - 1) * passo;             // período ida+volta
+  int32_t  tt = (int32_t)(((uint64_t)t * 10) % P);  // t em ms -> décimos de ms
+  int32_t  ida = (int32_t)i * passo, volta = (int32_t)(2 * (n - 1) - i) * passo;
   int32_t  cand[4] = { ida, volta, ida - (int32_t)P, volta - (int32_t)P };
   int32_t  ult = INT32_MIN;
   for (int k = 0; k < 4; k++) if (cand[k] <= tt && cand[k] > ult) ult = cand[k];
   int32_t idade = tt - ult;
-  if (idade >= VR_RASTRO) return 0;
-  float v = 1.0f - (float)idade / VR_RASTRO;
+  int32_t cab = (int32_t)cabeca * passo, ras = (int32_t)rastro * passo;
+  if (idade < cab) return 255;                      // cabeça do cursor: brilho cheio
+  idade -= cab;
+  if (idade >= ras) return 0;
+  float v = 1.0f - (float)idade / ras;
   return (uint8_t)(255 * v * v);                    // queda quadrática: cauda suave
 }
 
@@ -392,14 +401,16 @@ void calculaLeds(Modo m, uint32_t t) {
     case BRANCO:
       pintaTudo(CRGB::White); break;
     case VARREDURA:
-      for (uint16_t i = 0; i < n; i++) leds[i] = CRGB(brilhoVarredura(i, n, t), 0, 0);
+      for (uint16_t i = 0; i < n; i++) leds[i] = CRGB(brilhoVarredura(i, n, t, VR_PASSO, VR_CABECA, VR_RASTRO), 0, 0);
       break;
-    case GIROFLEX: {                 // lóbulo de luz que gira (espelho rotativo)
-      float fase = (t % 900) / 900.0f;                   // 1 volta a cada 0,9 s
+    case GIROFLEX: {                 // cursor que só anda p/ a direita; o próximo nasce na
+                                     // esquerda quando a cabeça do anterior sai pela direita
+      float cab = (float)(n * (t % ((uint32_t)n * GF_PASSO))) / ((float)n * GF_PASSO); // posição da cabeça
       for (uint16_t i = 0; i < n; i++) {
-        float d = fabsf((float)i / n - fase); if (d > 0.5f) d = 1.0f - d;
-        float v = d < 0.18f ? cosf(d / 0.18f * 1.5708f) : 0.0f;   // facho com borda suave
-        leds[i] = CRGB((uint8_t)(255 * v), 0, 0);
+        float d = cab - i; if (d < 0) d += n;            // distância atrás da cabeça (com volta)
+        float v = d < GF_CABECA ? 1.0f
+                : (d < GF_CABECA + GF_RASTRO ? 1.0f - (d - GF_CABECA) / GF_RASTRO : 0.0f);
+        leds[i] = CRGB((uint8_t)(255 * v * v), 0, 0);
       }
       break; }
     case BLOCOS: {                   // 6 blocos em xadrez, invertendo a cada 220 ms
@@ -428,7 +439,8 @@ void calculaLeds(Modo m, uint32_t t) {
       break; }
     case VARREDURA_DUPLA:            // vermelho vai, azul vem (espelhado)
       for (uint16_t i = 0; i < n; i++)
-        leds[i] = CRGB(brilhoVarredura(i, n, t), 0, brilhoVarredura(n - 1 - i, n, t));
+        leds[i] = CRGB(brilhoVarredura(i, n, t, VD_PASSO, VD_CABECA, VD_RASTRO), 0,
+                       brilhoVarredura(n - 1 - i, n, t, VD_PASSO, VD_CABECA, VD_RASTRO));
       break;
     case RESPIRACAO: {               // azul subindo e descendo em 3 s
       float v = (1.0f - cosf((t % 3000) / 3000.0f * 6.2832f)) * 0.5f;
