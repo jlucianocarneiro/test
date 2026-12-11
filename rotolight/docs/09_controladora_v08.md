@@ -75,16 +75,34 @@ Para acender mais LEDs no teste sem comprar o buck dedicado, usam-se **dois XL60
 
 `firmware/rotolight/rotolight.ino` já está adaptado para **ESP32** (pinos acima, `N_LEDS = 30`, `LIMITE_mA = 1800`). Os 3 modos (pisca vermelho; pisca metade azul/metade vermelho; branco fixo) e o comportamento dos botões continuam iguais. Compilar na Arduino IDE com a placa **"ESP32 Dev Module"** e a biblioteca **FastLED**.
 
-## Medições de bancada (10/12) — barra 144 LEDs, rail +5 V da ATX via Wago
+---
 
-| Condição | Corrente | Observação |
-|---|---|---|
-| 72 LEDs, modo não informado | 2,52 A | meia barra |
-| **BRANCO, 144 LEDs** (pior caso) | ~4,2 A → **3,99 A** | cai ao aquecer; fita a **38 °C**, **42 °C na ponta** (ponto mais quente), ao ar livre |
+## ✅ Validação de bancada CONCLUÍDA (11/12) — vale sobre as seções acima
 
-- O firmware não limitou o branco (brilho 255; o modelo do FastLED dá ~6,2 A, abaixo do teto de 9 A).
-- Implicação para o carro: o buck 12→5 V de **~6 A** atende com folga (antes previsto 5–10 A).
-- Fonte segura bem os 5 V no pior caso (leitura na fonte). Tensão nos pads do fim da fita não foi medida na bancada; medir na instalação do carro com BRANCO ligado (≥4,7 V = fiação ok).
-- Teste de bancada concluído e aprovado pelo usuário em 11/12; barra guardada.
-- Ponta mais quente que o meio: provável calor da ligação de energia dessa ponta; conferir aperto/bitola.
-- Calor: 38 °C ao ar livre. Dentro da barra de PETG com sol no para-brisa, considerar limitar o BRANCO contínuo.
+A controladora e a barra inteira foram testadas e aprovadas na bancada. A configuração abaixo é a **final do teste** e supera o planejamento anterior (XL6019, GPIO44, N_LEDS=30).
+
+**Montagem validada:**
+- **Dados:** `PINO_DADOS = 14` (IO14, fio amarelo do conector superior IO2/IO3/IO14/IO21) ──[~300 Ω]── DIN. *(O fio preto desse conector é IO3, não é terra.)*
+- **GND comum:** garra no metal do conector USB do ESP → Wago GND (referência do sinal de dados).
+- **Alimentação:** rail **+5 V da fonte ATX 250 W** distribuído por **conectores Wago** (5 V e GND), com **injeção nas 2 pontas** da fita. Capacitor **1000 µF / 16 V** na entrada.
+- **ESP32-S3:** energizado e gravado pela **USB**.
+- Esquemas: `cad/esquema_controladora_bancada_5v.svg` e `cad/montagem_wago_barra.svg`.
+
+**Medições (branco = pior caso; a corrente cai um pouco ao aquecer):**
+| Teste | Tensão | Corrente | Temp. | Obs. |
+|---|---|---|---|---|
+| 72 LEDs (modo n/i) | — | 2,52 A | — | modo não informado |
+| **144 LEDs, branco** | **5 V (lido na fonte)** | **~4,2 → 3,99 A** (≈20 W) | **~38 °C (meio) · 42 °C (ponta)** | corrente cai ao aquecer |
+
+- A fonte segurou bem os 5 V no pior caso (leitura na fonte); o firmware não limitou o branco (modelo do FastLED ~6 A, abaixo do teto de 9 A).
+- **Temperatura 38–42 °C** no pior caso (branco fixo, ao ar livre) — seguro, **sem dissipador**.
+- **Ponta mais quente que o meio (42 vs 38 °C):** provável calor na ligação de energia dessa ponta — **conferir aperto do Wago e bitola** do fio dessa ponta.
+- **Implicação para o carro:** um buck 12→5 V de **~6 A** atende com folga (antes previsto 5–10 A). Dentro da barra de PETG com sol no para-brisa, considerar limitar o BRANCO contínuo.
+
+**Firmware (`firmware/rotolight_s3/`):** `PINO_DADOS = 14`, `N_LEDS = 144`, `LIMITE_mA = 9000`.
+FQBN: `esp32:esp32:esp32s3:USBMode=hwcdc,CDCOnBoot=cdc,PSRAM=opi,FlashMode=qio,FlashSize=16M,PartitionScheme=esp_sr_16`.
+Modos em 3 páginas (inclui varredura/giroflex) + comando de voz offline + UI tema escuro PCDF (brasão) — todos testados.
+
+Teste concluído e aprovado pelo usuário em 11/12; barra guardada.
+
+**Pendências:** tensão nos pads do fim da fita com BRANCO ligado, não medida na bancada — medir na instalação do carro (≥4,7 V = fiação ok); conferir aperto/bitola da ponta mais quente; medir o carro para fechar `L_barra`; conferir largura real da fita (modelo usa 12 mm); imprimir a barra.

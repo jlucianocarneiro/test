@@ -9,6 +9,9 @@ Formato (mantido daqui pra frente): `Adicionado · Alterado · Corrigido · Remo
 ## [Não lançado] — controladora de teste ESP32-S3 com tela touch 4,0"
 
 **Controladora S3** (`firmware/rotolight_s3`, ver `docs/10_handoff_sessao_local_s3.md`):
+- **Validado (11/12):** **barra inteira de 144 LEDs** aprovada na bancada. Alimentação pelo rail **+5 V de fonte ATX (250 W)** via **conectores Wago** com injeção nas 2 pontas; dado em **IO14** ──[~300 Ω]── DIN, **GND comum** pelo metal do USB, cap 1000 µF/16 V. Branco (pior caso) ≈ **3,95–4,2 A a 5,00 V** (CV), brilho **uniforme**, **38–42 °C** (seguro). Esquemas `cad/esquema_controladora_bancada_5v.svg` e `cad/montagem_wago_barra.svg`; resultados em `docs/09_controladora_v08.md`.
+- **Alterado:** `N_LEDS` **30 → 144** (barra inteira) e `LIMITE_mA` **1800 → 9000** (teto do rail da ATX), após validar meia barra (72 LEDs = 2,52 A).
+- **Alterado:** `PINO_DADOS` definido em **IO14** (conector superior IO2/IO3/IO14/IO21; fio preto desse conector = IO3, não é terra). Reverteu o IO44 (UART) por o cabo físico estar no conector superior.
 - **Adicionado:** placa identificada como **LCDwiki ES3C40P** (ESP32-S3R8, ST7796S 320×480 SPI, touch FT6336U, codec ES8311). Pinagem da Tabela 2.1 do manual; I²C confirmado com `firmware/detecta_i2c` (FT6336U @0x38 e ES8311 @0x18 em SDA16/SCL15).
 - **Alterado:** `CONFIG_TELA` — DC=IO46, reset do painel = CHIP_PU (`pin_rst=-1`), backlight IO45 ativo alto, touch `Touch_FT5x06` @0x38 (INT 17, RST 18).
 - **Alterado:** fita (`PINO_DADOS`) de **IO1 → IO14**. IO1 é o `Audio_EN` da placa; IO14 é livre no conector P3/P4.
