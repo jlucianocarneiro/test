@@ -55,9 +55,11 @@
 #endif
 
 // ---- Fita -----------------------------------------------------------
-#define PINO_DADOS   44           // IO44 = U0RXD, pino RXD do CONECTOR UART (RXD/TXD/GND/5V) — o unico
-                                  // conector disponivel. Usa-se RXD (nao TXD/IO43) porque o ROM imprime
-                                  // o log de boot no TXD, o que sujaria a linha de dados a cada reset.
+#define PINO_DADOS   14           // IO14 = pino do CONECTOR superior (IO2/IO3/IO14/IO21), fio AMARELO.
+                                  // Esse conector NAO tem GND: puxar um GND a parte do conector I2C
+                                  // (2o pino) para o trilho (-) comum com fonte e fita. ATENCAO: nesse
+                                  // conector o fio PRETO e o IO3, NAO e terra.
+                                  // (Alternativa p/ build final: conector UART com RXD=IO44 + GND + 5V.)
                                   // GND vem do mesmo conector (massa comum). (Alt.: IO14 no header P3/P4.)
 #define ORDEM_CORES  GRB
 const uint16_t N_LEDS   = 30;     // TESTE (limite do XL6019). Barra inteira = 144 com buck dedicado
